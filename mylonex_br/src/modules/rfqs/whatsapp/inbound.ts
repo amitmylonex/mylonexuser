@@ -91,7 +91,7 @@ export async function processSupplierAction(db: PrismaClient, message: WhatsAppI
       ...(reference ? { communicationRequest: { rfqNumber: reference } } : message.context?.id ? { whatsappMessageId: message.context.id } : {}),
     }, include: { supplier: true, communicationRequest: true, response: true }, take: 2 });
     const match = matches.filter(m => supplierPhone(m.supplier.phone, m.supplier.phoneCountryCode) === sender)[0];
-    if (!match || !reference && !message.context?.id && matches.length !== 1) return false;
+    if (!match) return false;
     const claim = await tx.whatsAppWebhookEvent.createMany({ data: [{ id: message.id, eventType: 'message' }], skipDuplicates: true });
     if (!claim.count) return false;
     const open = ['pending', 'approved', 'open', 'active', 'forwarded', 'in_progress', 'quoted'].includes(match.communicationRequest.status.toLowerCase()) &&
@@ -101,7 +101,7 @@ export async function processSupplierAction(db: PrismaClient, message: WhatsAppI
     let correction = false;
     if (edit || /submit.quote/i.test(action)) {
       correction = Boolean(reference || message.context?.id) && canQuote;
-      reply = !reference && !message.context?.id ? `Send Edit quote ${match.communicationRequest.rfqNumber} to request a fresh form.` :
+      reply = !reference && !message.context?.id ? 'Send Edit quote followed by the RFQ number from your enquiry to request a fresh form (for example: Edit quote RFQ-20261209-0001).' :
         canQuote ? `Use Submit Quote on the fresh form for ${match.communicationRequest.rfqNumber}. Enter price validity as 48 hours, 3 days or 1 week.` :
         'This quote is already saved or the RFQ is closed/expired. Please check the supplier portal.';
     } else if (!open || match.response) reply = 'This RFQ already has a response or is no longer open. Please check the supplier portal.';

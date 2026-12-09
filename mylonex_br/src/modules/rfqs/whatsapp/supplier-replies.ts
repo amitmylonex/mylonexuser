@@ -35,7 +35,8 @@ export async function runSupplierReply(db: PrismaClient, id: string, send = fetc
   const input = replySchema.parse(JSON.parse(job.error || '{}'));
   const token = process.env.WHATSAPP_ACCESS_TOKEN, phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID, version = process.env.WHATSAPP_GRAPH_API_VERSION;
   if (!token || !phoneId || !version || !/^v\d+\.\d+$/.test(version)) return;
-  const match = await db.communicationRequestMatch.findFirst({ where: { id: input.matchId, status: 'FORWARDED_TO_SUPPLIER',
+  const match = await db.communicationRequestMatch.findFirst({ where: { id: input.matchId,
+    status: input.correction ? 'FORWARDED_TO_SUPPLIER' : { in: ['FORWARDED_TO_SUPPLIER', 'REJECTED_BY_SUPPLIER'] },
     supplier: { status: 'APPROVED', whatsappConsent: true, whatsappConsentAt: { not: null } } }, include: { supplier: true, communicationRequest: true, response: true } });
   const to = match && supplierPhone(match.supplier.phone, match.supplier.phoneCountryCode);
   const eligible = match && to && Date.now() - job.createdAt.getTime() < 23 * 3600000;

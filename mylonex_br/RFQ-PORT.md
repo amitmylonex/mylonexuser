@@ -1,5 +1,16 @@
 # RFQ builder and WhatsApp port
 
+Production routing: user frontend https://mylonexuser.vercel.app uses https://mylonexuser.onrender.com;
+Admin frontend https://mylonexadmin.vercel.app uses https://mylonexadmin.onrender.com.
+Meta's callback is https://mylonexuser.onrender.com/api/v1/whatsapp/webhook.
+Admin sends forwarded invitations with its consent-checked RFQ worker. Enable WHATSAPP_ENABLED and
+RFQ_NOTIFICATION_WORKER_ENABLED on Admin, sharing the user backend's sender ID, access token and app secret.
+The user backend saves signed Flow quotes and durably queues confirmations and correction forms.
+Invalid submissions get a fresh signed Submit Quote form; `Edit quote RFQ-YYYYMMDD-NNNN` requests
+one for an open RFQ with no saved quote or an Admin-rejected quote. Already submitted quotes await Admin review.
+Reply jobs use whatsapp_webhook_events with event_type=supplier-reply; duplicate inbound messages cannot
+queue duplicates. Ambiguous sends are not retried automatically. No extra database migration is required.
+
 | Legacy source | Contract in the new project |
 | --- | --- |
 | `app/buyer/inquiries/new/page.tsx` and `builder/` | Role-gated buyer workspace. Manual lines, text parsing and reconciliation, spreadsheet review, handwritten transcription review, and voice recording/transcript review. Imports remain editable local drafts until explicit submission. |
