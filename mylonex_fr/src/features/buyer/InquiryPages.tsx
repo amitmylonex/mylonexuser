@@ -6,8 +6,8 @@ import { InquiryPlaceholder, InquirySkeleton } from './InquirySkeleton'
 
 export { default as Fabrics } from './catalog/FabricBrowser'
 
-export function BuyerInquiries({ id }: { id?: string }) {
-  return id ? <BuyerInquiry id={id} /> : <BuyerInquiryList />
+export function BuyerInquiries({ id, buyerId }: { id?: string; buyerId: string }) {
+  return id ? <BuyerInquiry id={id} /> : <BuyerInquiryList key={buyerId} buyerId={buyerId} />
 }
 
 function BuyerInquiry({ id }: { id: string }) {

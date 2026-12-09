@@ -12,7 +12,7 @@ export default function BuyerPortal({ account, path }: { account: Buyer; path: s
   if (path === '/buyer/chat') return <Suspense fallback={<FabricLoader label="Loading AI chat…" />}><BuyerChat key={account.id} buyerId={account.id} /></Suspense>
   if (path === '/buyer/fabrics') return <Fabrics />
   if (path === '/buyer/inquiries/new') return <Suspense fallback={<FabricLoader label="Loading RFQ builder…" />}><Builder buyerId={account.id} /></Suspense>
-  if (path.startsWith('/buyer/inquiries')) return <BuyerInquiries id={path.split('/')[3]} />
+  if (path.startsWith('/buyer/inquiries')) return <BuyerInquiries buyerId={account.id} id={path.split('/')[3]} />
   return <BuyerDashboard account={account} />
 }
 import { lazy, Suspense } from 'react'

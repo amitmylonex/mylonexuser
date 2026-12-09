@@ -1,3 +1,4 @@
+import { submissionPhone } from "../../../../../../shared/components/phone-number";
 import type { RfqDraft } from "../components/types";
 import { referenceReviewIssues } from "./reference-review";
 import { isFieldDisabled } from "../../../../../src/config/field-visibility";
@@ -98,7 +99,7 @@ export type RfqLine = {
 export type Destination = Pick<
   RfqDraft,
   "deliveryAddress" | "deliveryCountry" | "deliveryState" | "deliveryCity" | "deliveryPincode" | "contactPhone" | "certifications"
->;
+> & { contactPhoneCountry?: string };
 export const EMPTY_DESTINATION: Destination = { deliveryCountry: "India" };
 export function newLine(): RfqLine {
   return {
@@ -192,6 +193,7 @@ export function lineDraft(line: RfqLine, destination: Destination = {}): RfqDraf
   return {
     ...line.draft,
     ...destination,
+    ...(destination.contactPhone !== undefined ? { contactPhone: submissionPhone(destination.contactPhone, destination.contactPhoneCountry) } : {}),
     fabricStructure: "woven",
     selectedPath: "production",
     materialType: pure ? "pure" : "blend",
@@ -262,7 +264,7 @@ export function lineDetailIssues(line: RfqLine) {
     deliveryState: "Review",
     deliveryCity: "Review",
     deliveryPincode: "000",
-    contactPhone: "0000000000",
+    contactPhone: "+12025550123",
   });
 }
 export function buildBatch(lines: RfqLine[], destination: Destination, idempotencyKey: string) {

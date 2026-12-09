@@ -18,7 +18,7 @@ export function isAdminPath(path: string) {
 }
 
 export function adminDestination(path: string) {
-  const origin = new URL(import.meta.env.VITE_ADMIN_URL || 'http://localhost:5174')
+  const origin = new URL(import.meta.env.VITE_ADMIN_URL || (import.meta.env.PROD ? '' : 'http://localhost:5174'))
   if (!['http:', 'https:'].includes(origin.protocol) || origin.username || origin.password) {
     throw new Error('The admin portal URL must be an HTTP or HTTPS origin.')
   }
@@ -38,7 +38,7 @@ export function portalRole(path: string) {
   if (path === paths.dashboards.BUYER || path === '/buyer/fabrics' || path === '/buyer/chat' ||
       ['/buyer/profile', '/buyer/profile/edit', '/buyer/profile/password'].includes(path) ||
       inquiryRole === 'buyer' || path === '/buyer/inquiries/new') return 'BUYER'
-  if (path === paths.dashboards.SUPPLIER || inquiryRole === 'supplier') return 'SUPPLIER'
+  if (path === paths.dashboards.SUPPLIER || ['/supplier/profile', '/supplier/catalog', '/supplier/orders'].includes(path) || inquiryRole === 'supplier') return 'SUPPLIER'
 }
 
 const localPaths = new Set<string>([

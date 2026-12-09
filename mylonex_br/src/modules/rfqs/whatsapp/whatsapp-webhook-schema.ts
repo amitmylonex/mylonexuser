@@ -28,6 +28,7 @@ export const whatsAppWebhookSchema = z.object({
                 statuses: z.array(z.object({
                     id: z.string().min(1), status: z.string(), timestamp: z.string().regex(/^\d+$/),
                     recipient_id: z.string().optional(),
+                    biz_opaque_callback_data: z.string().max(512).optional(),
                     errors: z.array(z.object({ code: z.number().optional(), title: z.string().optional(),
                         message: z.string().optional(),
                         error_data: z.object({ details: z.string().optional() }).optional(),

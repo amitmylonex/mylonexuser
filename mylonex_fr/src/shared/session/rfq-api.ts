@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react'
-import { request } from '../api'
+import { ApiError, request } from '../api'
 import { getAccessToken } from './auth'
 
-export type Inquiry = { id: string; rfqNumber: string; fabricName: string; quantity: number; deliveryPincode: string; createdAt: string; productionCycle?: string; targetPriceMin?: number | null; targetPriceMax?: number | null; buyerMessage?: string }
+export type Inquiry = { id: string; rfqNumber: string; fabricName: string; quantity: number; deliveryPincode: string; createdAt: string; status?: string; specifications?: Record<string, string>; productionCycle?: string; targetPriceMin?: number | null; targetPriceMax?: number | null; buyerMessage?: string }
 export type Quote = {
   id: string; price: string; leadTimeDays: number; moq: number; dispatchLocation: string;
   status: string; quoteType: string; adminReviewNote?: string; notes?: string; sampleAvailability?: string;
   additionalNotes?: string; submissionRevision: number
 }
-export async function portalRequest<T>(path: string, body?: object, signal?: AbortSignal) {
+export async function portalRequest<T>(path: string, body?: object, signal?: AbortSignal, method?: 'PATCH') {
   const token = await getAccessToken()
-  return request<T>(path, {
-    signal, method: body ? 'POST' : 'GET',
+  try { return await request<T>(path, {
+    signal, method: method || (body ? 'POST' : 'GET'),
     headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
-  })
+  }) } catch (error) {
+    if (error instanceof ApiError && error.status === 401) window.dispatchEvent(new Event('portal-session-expired'))
+    throw error
+  }
 }
 export function usePortalData<T>(path: string) {
   const [revision, setRevision] = useState(0)

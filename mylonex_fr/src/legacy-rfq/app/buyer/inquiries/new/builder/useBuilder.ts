@@ -1,5 +1,6 @@
-import { builderFetch } from '../../../../../adapters/http'
 "use client";
+import { saveSubmissionReceipt } from "../../../../../../features/buyer/submission-receipt";
+import { builderFetch } from '../../../../../adapters/http'
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { batchResultSchema, batchSubmissionSchema } from "../../../../../src/domains/rfq/batch/schema";
@@ -165,6 +166,7 @@ const savedSchema = z.object({
     deliveryPincode: z.string().optional(),
     deliveryAddress: z.string().optional(),
     contactPhone: z.string().optional(),
+    contactPhoneCountry: z.string().optional(),
   }),
   pending: batchSubmissionSchema.nullable(),
   result: batchResultSchema.extend({ dispatch: z.object({ claimed: z.number(), completed: z.number(), failed: z.number() }) }).nullable(),
@@ -179,6 +181,8 @@ export function useBuilder(buyerId: string) {
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState("");
   const [storageError, setStorageError] = useState("");
+  const [receiptReady, setReceiptReady] = useState(false);
+  const [receiptWarning, setReceiptWarning] = useState("");
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   useEffect(() => {
@@ -188,6 +192,11 @@ export function useBuilder(buyerId: string) {
         const parsed = savedSchema.safeParse(JSON.parse(raw));
         if (!parsed.success) throw new Error("Stored draft format is invalid");
         const restored = parsed.data as State;
+        if (restored.result) {
+          const ready = saveSubmissionReceipt(buyerId, restored.result);
+          setReceiptReady(ready);
+          if (!ready) setReceiptWarning("Your RFQ is saved. Browser storage is unavailable; retry saving the confirmation before navigating.");
+        }
         // Retain immutable pending payloads/keys; hydrate only their draft representation.
         setState({ ...restored, lines: restored.lines.map(initializeBlend) });
       } else setState({ lines: [newLine()], destination: EMPTY_DESTINATION, pending: null, result: null });
@@ -197,13 +206,33 @@ export function useBuilder(buyerId: string) {
     setHydrated(true);
   }, [storageKey]);
   useEffect(() => {
-    if (!hydrated || storageError) return;
+    // Pending payloads were persisted synchronously before sending.
+    if (!hydrated || storageError || state.pending || state.result) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
     } catch {
       setStorageError("This browser could not save your draft. Free browser storage before submitting so the retry key can be retained.");
     }
   }, [hydrated, state, storageKey, storageError]);
+  useEffect(() => {
+    if (!hydrated || storageError) return;
+    const controller = new AbortController();
+    builderFetch("/api/me", { signal: controller.signal }).then(async response => {
+      if (!response.ok) return;
+      const profile = await response.json();
+      if (controller.signal.aborted || profile.id !== buyerId || !profile.buyerProfile?.phone) return;
+      setState(previous => previous.pending || previous.result || previous.destination.contactPhone !== undefined || previous.destination.contactPhoneCountry !== undefined
+        ? previous : { ...previous, destination: { ...previous.destination, contactPhone: profile.buyerProfile.phone } });
+    }).catch(() => { /* Profile prefill is optional; the contact stays editable. */ });
+    return () => controller.abort();
+  }, [hydrated, storageError, buyerId]);
+  function saveReceipt() {
+    if (!state.result) return;
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* The session receipt is a fallback. */ }
+    const ready = saveSubmissionReceipt(buyerId, state.result);
+    setReceiptReady(ready);
+    setReceiptWarning(ready ? "" : "Your RFQ is saved. Browser storage is unavailable; retry saving the confirmation before navigating.");
+  }
   function update(patch: Partial<State>) {
     setState((previous) => (previous.pending || previous.result ? previous : { ...previous, ...patch }));
   }
@@ -261,8 +290,15 @@ export function useBuilder(buyerId: string) {
       const checked = savedSchema.shape.result.unwrap().safeParse(json.data);
       if (!checked.success) throw new Error("The batch acknowledgement was incomplete. Retry safely to retrieve the original inquiries.");
       const result = checked.data;
+      // Provider/network errors above are distinct from browser persistence after commit.
+      let draftSaved = true;
+      try { localStorage.setItem(storageKey, JSON.stringify({ ...submittedState, pending: null, result })); }
+      catch { draftSaved = false; }
+      const ready = saveSubmissionReceipt(buyerId, result);
+      setReceiptReady(ready);
+      setReceiptWarning(!ready ? "Your RFQ is saved. Browser storage is unavailable; retry saving the confirmation before navigating."
+        : !draftSaved ? "Your RFQ is saved. Its confirmation is available for this browser session." : "");
       setState((previous) => ({ ...previous, pending: null, result }));
-      localStorage.setItem(storageKey, JSON.stringify({ ...submittedState, pending: null, result }));
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : "Submission status is uncertain. Retry safely to retrieve the original inquiries."
@@ -278,6 +314,8 @@ export function useBuilder(buyerId: string) {
     try {
       localStorage.setItem(storageKey, JSON.stringify(fresh));
       setStorageError("");
+      setReceiptReady(false);
+      setReceiptWarning("");
       setError("");
       setState(fresh);
     } catch {
@@ -294,6 +332,9 @@ export function useBuilder(buyerId: string) {
     busy,
     error,
     storageError,
+    receiptReady,
+    receiptWarning,
+    saveReceipt,
     locked: !!state.pending || !!state.result || busy,
   };
 }

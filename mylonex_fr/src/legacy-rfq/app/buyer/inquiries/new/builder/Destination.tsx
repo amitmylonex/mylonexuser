@@ -1,3 +1,4 @@
+import PhoneInput from "../../../../../../shared/components/PhoneInput";
 import LocationFields from "../components/LocationFields";
 import { Field } from "./Fields";
 import type { Destination as DestinationValue } from "./draft";
@@ -23,14 +24,8 @@ export default function Destination({ value, onChange }: { value: DestinationVal
         <Field label="Pincode" required>
           <input value={value.deliveryPincode || ""} onChange={(event) => onChange({ deliveryPincode: event.target.value })} />
         </Field>
-        <Field label="Contact phone" required>
-          <input
-            type="tel"
-            value={value.contactPhone || ""}
-            placeholder="e.g. +91 9876543210"
-            onChange={(event) => onChange({ contactPhone: event.target.value })}
-          />
-        </Field>
+        <PhoneInput value={value.contactPhone || ""} country={value.contactPhoneCountry}
+          onChange={(contactPhone, contactPhoneCountry) => onChange({ contactPhone, contactPhoneCountry })} />
       </div>
       <Field label="Street address / factory · optional">
         <textarea

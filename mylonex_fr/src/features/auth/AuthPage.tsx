@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { Fragment, useState, type FormEvent } from 'react'
 import { acceptBuyerSignup, signIn } from '../../shared/session/auth'
 import AccountCard from '../../shared/components/AccountCard'
 import { paths, replaceRoute } from '../../routes'
@@ -34,7 +34,7 @@ export default function AuthPage({ signupPage, initialError }: { signupPage: boo
       const email = value('email').trim()
       const result = signupPage ? await signUp({
         email, password: value('password'), fullName: value('fullName').trim(), company: value('company').trim(),
-        phone: value('phone').trim(), gstNumber: value('gstNumber').trim(), agreedToTerms: values.has('agreedToTerms'),
+        phone: value('phone').trim(), whatsappConsent: values.has('whatsappConsent'), gstNumber: value('gstNumber').trim(), agreedToTerms: values.has('agreedToTerms'),
       }) : await signIn(email, value('password'))
       if (result) {
         replaceRoute(paths.dashboards[result.role])
@@ -62,9 +62,17 @@ export default function AuthPage({ signupPage, initialError }: { signupPage: boo
                 <fieldset disabled={busy}>
                   {signupPage && <div className="grid gap-4 sm:grid-cols-2">
                     {fields.map(({ label, name, ...props }, index) => (
-                      <label key={name} className={index < 2 ? 'sm:col-span-2' : undefined}>
-                        {label}<input className="input" name={name} required={name !== 'gstNumber'} {...props} />
-                      </label>
+                      <Fragment key={name}>
+                        <label className={index < 2 || name === 'phone' ? 'sm:col-span-2' : undefined}>
+                          {label}<input className="input" name={name} required={name !== 'gstNumber'} {...props} />
+                        </label>
+                        {name === 'phone' && <div className="sm:col-span-2">
+                          <label className="consent"><input type="checkbox" name="whatsappConsent" aria-describedby="registration-whatsapp-help" />
+                            <span>Send me inquiry confirmations and updates from MyloNex on WhatsApp.</span>
+                          </label>
+                          <p id="registration-whatsapp-help" className="mt-1 text-xs text-muted">You can change this anytime in Profile.</p>
+                        </div>}
+                      </Fragment>
                     ))}
                   </div>}
                   <label>{signupPage ? 'Company email address' : 'Email address'}

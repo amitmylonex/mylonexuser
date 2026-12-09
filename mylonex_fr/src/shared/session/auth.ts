@@ -20,7 +20,7 @@ function client() {
 
 export async function getAccessToken() {
   const { data, error } = await client().getSession()
-  if (error || !data.session) throw new Error('Sign in to continue.')
+  if (error || !data.session) { window.dispatchEvent(new Event('portal-session-expired')); throw new Error('Sign in to continue.') }
   return data.session.access_token
 }
 
@@ -72,6 +72,12 @@ export async function acceptBuyerSignup(accessToken: string, refreshToken: strin
 }
 export const acceptSession = (tokens: { access_token: string; refresh_token: string }) => client().setSession(tokens)
 export const verifySignupOtp = (params: { token_hash: string; type: 'signup' | 'email' }) => client().verifyOtp(params)
+export const verifyRecovery = (token_hash: string) => client().verifyOtp({ token_hash, type: 'recovery' })
+export async function saveRecoveredPassword(password: string) {
+  const { error } = await client().updateUser({ password })
+  if (error) throw new Error('Could not save your password. The link may have expired, or the provider requires a stronger password.')
+  await client().signOut({ scope: 'local' })
+}
 export const verifyAccountSession = (session: Session) => checkSession(session)
 
 export async function restoreAccount() {

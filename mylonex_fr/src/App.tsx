@@ -4,6 +4,7 @@ import FabricLoader from './shared/components/FabricLoader'
 
 const Home = lazy(() => import('./features/home/LandingPage'))
 const AccountRoutes = lazy(() => import('./AccountRoutes'))
+const RecoveryPage = lazy(() => import('./features/auth/RecoveryPage'))
 
 function subscribe(listener: () => void) {
   window.addEventListener('popstate', listener)
@@ -22,7 +23,7 @@ export default function App() {
   const path = routePath(new URL(href).pathname)
   return (
     <Suspense fallback={<div className="container-shell py-5"><FabricLoader label="Loading MyloNex…" /></div>}>
-      {path === paths.home ? <Home /> : isAdminPath(path) ? <AdminHandoff path={path} /> :
+      {['/auth/confirm', '/auth/reset-password'].includes(path) ? <RecoveryPage /> : path === paths.home ? <Home /> : isAdminPath(path) ? <AdminHandoff path={path} /> :
         isLocalPath(path) ? <AccountRoutes href={href} path={path} /> : (
         <main className="container-shell py-12">
           <h1>Page not found</h1>

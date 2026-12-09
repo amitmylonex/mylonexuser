@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const optionalText = (max: number) => z.string().trim().max(max).nullable();
 export const profilePatch = z.object({
+  whatsappConsent: z.boolean(),
   fullName: z.string().trim().min(1, 'Enter your full name.').max(200),
   company: optionalText(200),
   phone: z.string().trim().max(50).transform(value => value.replace(/[\s().-]/g, '')).pipe(z.string().regex(/^\+?[1-9]\d{9,14}$/, 'Use 10–15 digits with an optional + prefix.')).nullable(),

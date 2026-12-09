@@ -1,3 +1,4 @@
+import { contactPhoneSchema } from "./contact-phone";
 import { z } from "zod";
 import { isFieldDisabled } from "../../config/field-visibility";
 import {
@@ -23,7 +24,7 @@ import { evidenceSchema } from "./text/types";
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format");
 
-export const contactPhoneSchema = z.string({ error: "Contact phone is required" }).trim().min(10, "Contact phone is required");
+export { contactPhoneSchema };
 
 // Structure step removed — always woven now
 export const structureStepSchema = z.object({

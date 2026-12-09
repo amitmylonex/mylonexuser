@@ -5,7 +5,7 @@ export type Role = 'BUYER' | 'SUPPLIER' | 'ADMIN'
 export type Account = { id: string; email: string; fullName: string | null; role: Role }
 export type Supplier = Account & {
   role: 'SUPPLIER'
-  supplierProfile: { companyName: string; status: 'PENDING' | 'APPROVED' | 'SUSPENDED' } | null
+  supplierProfile: { companyName: string; status: 'PENDING' | 'APPROVED' | 'SUSPENDED' | 'PAUSED' | 'REMOVED' | 'DELETED' } | null
 }
 export type Admin = Account & { role: 'ADMIN' }
 export type PortalAccount = Buyer | Supplier | Admin

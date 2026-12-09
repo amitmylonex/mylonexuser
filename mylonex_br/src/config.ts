@@ -3,6 +3,24 @@ import { config as loadEnv } from 'dotenv';
 
 loadEnv({ path: fileURLToPath(new URL('../.env', import.meta.url)), quiet: true });
 
+const production = process.env.NODE_ENV === 'production';
+if (production) {
+  for (const name of ['FRONTEND_ORIGIN', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY', 'DATABASE_URL']) {
+    if (!process.env[name]) throw new Error(`Missing production setting: ${name}`);
+  }
+  for (const name of ['FRONTEND_ORIGIN', 'ADMIN_ORIGIN', 'SUPABASE_URL']) {
+    if (!process.env[name]) continue;
+    const url = new URL(process.env[name]!);
+    if (url.protocol !== 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.username || url.password || url.origin !== process.env[name]) {
+      throw new Error(`Production ${name} must be an HTTPS origin`);
+    }
+  }
+  const database = new URL(process.env.DATABASE_URL!);
+  if (['localhost', '127.0.0.1', '[::1]'].includes(database.hostname) || !['require', 'verify-ca', 'verify-full'].includes(database.searchParams.get('sslmode') || '')) {
+    throw new Error('Production DATABASE_URL must use a remote database with explicit TLS');
+  }
+}
+
 export interface AppConfig {
   port: number;
   host: string;
@@ -16,9 +34,9 @@ export interface AppConfig {
 
 export const config: AppConfig = {
   port: Number(process.env.PORT || 4000),
-  host: process.env.HOST || '127.0.0.1',
+  host: process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1'),
   frontendOrigin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
-  adminOrigin: process.env.ADMIN_ORIGIN || 'http://localhost:5174',
+  adminOrigin: process.env.ADMIN_ORIGIN || (production ? undefined : 'http://localhost:5174'),
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabaseKey: process.env.SUPABASE_PUBLISHABLE_KEY || '',
   supabaseSecret: process.env.SUPABASE_SECRET_KEY || '',

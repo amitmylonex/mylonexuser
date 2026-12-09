@@ -24,6 +24,8 @@ export default function AccountRoutes({ href, path }: { href: string; path: stri
       signedOut = true
       setResolution({ href, account: null })
     })
+    const expire = () => { signedOut = true; setResolution({ href, account: null, error: 'Your session expired. Please sign in again.' }) }
+    window.addEventListener('portal-session-expired', expire)
     const lookup = path === paths.callback ? completeConfirmation(href) : restoreAccount()
     lookup.then(account => {
       if (!active || signedOut) return
@@ -31,7 +33,7 @@ export default function AccountRoutes({ href, path }: { href: string; path: stri
     }).catch(error => {
       if (active) setResolution({ href, account: null, error: error instanceof Error ? error.message : 'Could not check your session.' })
     })
-    return () => { active = false; unsubscribe() }
+    return () => { active = false; unsubscribe(); window.removeEventListener('portal-session-expired', expire) }
   }, [href, path])
 
   const current = resolution?.href === href ? resolution : undefined

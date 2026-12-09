@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "MyloNex Backend API",
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -21,6 +24,7 @@
     "@supabase/supabase-js": "^2.119.0",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.8",
+    "libphonenumber-js": "^1.13.18",
     "openai": "^7.57.0",
     "sharp": "^0.35.5",
     "zod": "^4.6.7"

@@ -1,3 +1,5 @@
+import { enqueueBuyerAcknowledgement } from './buyer-acknowledgement.js';
+import { createHash } from 'node:crypto';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { BuyerAccessError as RfqError } from '../auth/access-error.js';
 import { resolveSelectedFabricShades, toSelectedShadeSnapshot } from './fabric-selections.js';
@@ -16,6 +18,14 @@ export async function createFromFabric(db: PrismaClient, buyerId: string, input:
   for (let attempt = 0; ; attempt++) {
     try {
       return await db.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${buyerId} FOR UPDATE`;
+        const key = input.idempotencyKey;
+        const payloadHash = createHash('sha256').update(JSON.stringify(input)).digest('hex');
+        const prior = await tx.rfqBatch.findUnique({ where: { buyerId_idempotencyKey: { buyerId, idempotencyKey: key } } });
+        if (prior) {
+          if (prior.payloadHash !== payloadHash) throw new RfqError(409, 'Submission key belongs to different details.');
+          return prior.result as { id: string; rfqNumber: string };
+        }
         const fabric = await tx.supplierCatalog.findFirst({ where: { id: input.fabricId, ...availableFabrics }, select: fabricFields });
         if (!fabric) throw new RfqError(404, 'Selected fabric is unavailable');
         let shades;
@@ -50,7 +60,7 @@ export async function createFromFabric(db: PrismaClient, buyerId: string, input:
           `Delivery Pincode: ${input.deliveryPincode}`,
           input.buyerMessage && `Buyer Note: ${input.buyerMessage}`,
         ].filter(Boolean).join(' | ');
-        return tx.communicationRequest.create({
+        const saved = await tx.communicationRequest.create({
           data: {
             buyerId, requesterRole: 'BUYER', requestType: 'quote', rfqNumber,
             anonymizedBuyerReference: 'BUY-' + buyerId.slice(0, 8).toUpperCase(),
@@ -75,6 +85,9 @@ export async function createFromFabric(db: PrismaClient, buyerId: string, input:
           },
           select: { id: true, rfqNumber: true },
         });
+        await tx.rfqBatch.create({ data: { buyerId, idempotencyKey: key, payloadHash, result: saved } });
+        await enqueueBuyerAcknowledgement(tx, saved.id, buyerId, [saved.rfqNumber]);
+        return saved;
       });
     } catch (error) {
       if (attempt < 3 && error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') continue;
@@ -92,11 +105,11 @@ export async function submitQuote(db: PrismaClient, userId: string, matchId: str
 }
 
 export async function writeQuote(tx: Prisma.TransactionClient, userId: string, matchId: string, input: Quote) {
+    // Shared by portal and verified inbound WhatsApp quote submissions.
+    await lockInquiry(tx, userId, matchId);
     const match = await tx.communicationRequestMatch.findFirst({
       where: { id: matchId, supplier: { userId, status: 'APPROVED' }, status: 'FORWARDED_TO_SUPPLIER',
-        communicationRequest: { requesterRole: 'BUYER', OR: [
-          { specPayload: isQuickRfq() }, { specPayload: { path: ['origin'], equals: 'buyer_batch' } },
-        ] } },
+        communicationRequest: { requesterRole: 'BUYER' } },
       select: { supplierId: true },
     });
     if (!match) throw new RfqError(404, 'Request match not found or unauthorized');
@@ -122,4 +135,29 @@ export async function writeQuote(tx: Prisma.TransactionClient, userId: string, m
       data: { ...data, submissionRevision: { increment: 1 }, adminReviewedAt: null,
         adminReviewedByUserId: null, adminReviewNote: null, supplierOriginalPrice: null }, select,
     }) : tx.communicationRequestResponse.create({ data: { ...data, requestMatchId: matchId }, select });
+}
+
+async function lockInquiry(tx: Prisma.TransactionClient, userId: string, matchId: string) {
+  const match = await tx.communicationRequestMatch.findFirst({ where: { id: matchId, supplier: { userId, status: 'APPROVED' },
+    status: 'FORWARDED_TO_SUPPLIER', communicationRequest: { requesterRole: 'BUYER' } }, select: { supplierId: true, communicationRequestId: true } });
+  if (!match) throw new RfqError(404, 'Request match not found or unauthorized');
+  await tx.$queryRaw`SELECT id FROM communication_requests WHERE id=${match.communicationRequestId} FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM "SupplierProfile" WHERE id=${match.supplierId} FOR SHARE`;
+  await tx.$queryRaw`SELECT id FROM communication_request_matches WHERE id=${matchId} FOR UPDATE`;
+  const current = await tx.communicationRequestMatch.findFirst({ where: { id: matchId, status: 'FORWARDED_TO_SUPPLIER', supplier: { userId, status: 'APPROVED' } },
+    select: { quoteDeadlineAt: true, communicationRequest: { select: { status: true, matches: { where: { response: { status: 'ACCEPTED_BY_BUYER' } }, select: { id: true }, take: 1 } } } } });
+  if (!current) throw new RfqError(409, 'This inquiry changed. Refresh before responding.');
+  if (!['pending', 'approved', 'open', 'active', 'forwarded', 'in_progress', 'quoted'].includes(current.communicationRequest.status.toLowerCase()) || current.communicationRequest.matches.length)
+    throw new RfqError(409, 'Sourcing for this inquiry is closed.');
+  if (current.quoteDeadlineAt && current.quoteDeadlineAt <= new Date()) throw new RfqError(409, 'The quote deadline has passed. Contact MyloNex.');
+}
+export async function declineInquiry(db: PrismaClient, userId: string, matchId: string, reason: string) {
+  return db.$transaction(async tx => {
+    await lockInquiry(tx, userId, matchId);
+    if (await tx.communicationRequestResponse.findUnique({ where: { requestMatchId: matchId }, select: { id: true } }))
+      throw new RfqError(409, 'Cannot decline an inquiry after submitting a quote.');
+    await tx.communicationRequestMatch.update({ where: { id: matchId }, data: { status: 'REJECTED_BY_SUPPLIER',
+      supplierRejectionReason: reason, supplierRejectedAt: new Date(), supplierRejectedByUserId: userId, whatsappStatus: 'DECLINED' } });
+    return { message: 'Inquiry declined.', status: 'REJECTED_BY_SUPPLIER' };
+  });
 }

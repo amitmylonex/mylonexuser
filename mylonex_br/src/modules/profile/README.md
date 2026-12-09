@@ -118,3 +118,10 @@ test was rejected by automatic approval review (`blocked by policy`); provider
 password changes and avatar upload/delete still require a permitted live test.
 Do not describe the feature as production-ready until those checks and target
 environment deployment validation are complete.
+
+
+Buyer WhatsApp preference: the shared WhatsApp notifications section appears on
+both profile overview and edit pages. It updates only the existing optional
+whatsappConsent boolean using authenticated PATCH /api/v1/me/profile; default is
+false. RFQ acknowledgement eligibility reads this same saved BuyerProfile value
+and saved phone. Enabling never requeues historical skipped acknowledgements.

@@ -1,3 +1,4 @@
+import { startBuyerDeliveryWorker } from './modules/rfqs/whatsapp/buyer-delivery.js';
 import Fastify, { LogController } from 'fastify';
 import cors from '@fastify/cors';
 import type { AppConfig } from './config.js';
@@ -9,6 +10,8 @@ import { registerRfqRoutes } from './modules/rfqs/routes.js';
 import { registerWhatsAppWebhook } from './modules/rfqs/whatsapp/inbound.js';
 import { registerChatRoutes } from './modules/chat/routes.js';
 import { registerProfileRoutes } from './modules/profile/profile.routes.js';
+import { registerSupplierAccountRoutes } from './modules/suppliers/account.routes.js';
+import { registerSupplierWorkspace } from './modules/suppliers/workspace.routes.js';
 
 export async function buildApp(config: AppConfig) {
   const app = Fastify({
@@ -26,11 +29,14 @@ export async function buildApp(config: AppConfig) {
   await registerWhatsAppWebhook(app, db);
   await registerChatRoutes(app, createSessionVerifier(buyerAuth), config.frontendOrigin);
   await registerProfileRoutes(app, createSessionVerifier(buyerAuth), config.frontendOrigin);
+  await registerSupplierAccountRoutes(app, createSessionVerifier(buyerAuth), config.frontendOrigin);
+  await registerSupplierWorkspace(app, createSessionVerifier(buyerAuth));
   app.get('/api/v1/ready', async (_req, reply) => {
     if (!db) return reply.code(503).send({ status: 'unavailable' });
     try { await db.$queryRaw`SELECT 1`; return { status: 'ready' }; }
     catch { return reply.code(503).send({ status: 'unavailable' }); }
   });
 
+  app.addHook('onReady', async () => { startBuyerDeliveryWorker(app, db); });
   return app;
 }

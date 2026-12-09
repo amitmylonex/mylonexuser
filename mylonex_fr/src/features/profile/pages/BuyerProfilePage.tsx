@@ -3,6 +3,7 @@ import ProfileAvatar from '../components/ProfileAvatar'
 import AvatarUploader from '../components/AvatarUploader'
 import ProfileForm from '../components/ProfileForm'
 import PasswordSecurityCard from '../components/PasswordSecurityCard'
+import WhatsAppNotifications from '../components/WhatsAppNotifications'
 import { replaceRoute } from '../../../routes'
 
 export default function BuyerProfilePage({ userId, path }: { userId: string; path: string }) {
@@ -19,6 +20,7 @@ export default function BuyerProfilePage({ userId, path }: { userId: string; pat
         <div className="min-w-0 flex-1"><h2 className="break-words text-xl font-semibold">{data.fullName || 'Your buyer account'}</h2><p className="mt-1 break-words text-sm text-muted">{data.email}</p><span className="mt-2 inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Buyer</span></div>
         <div className="text-xs text-muted"><p>Member since {new Date(data.createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</p><p className="mt-1">Updated {new Date(p?.updatedAt || data.updatedAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</p></div>
       </section>
+      <WhatsAppNotifications key={data.id} profile={data} />
       {editing ? <><AvatarUploader profile={data} /><ProfileForm key={data.id} profile={data} /></> : <section className="card p-6 sm:p-8"><h2 className="text-lg font-semibold">Profile details</h2>
         <dl className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">{[
           ['Full name', data.fullName], ['Company', p?.company], ['Mobile', p?.phone], ['Designation', p?.designation], ['GSTIN', p?.gstNumber],

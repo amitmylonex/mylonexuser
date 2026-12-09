@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Fastify from 'fastify';
@@ -24,7 +25,7 @@ test('catalog RFQ requires forwarding and quote release, with record ownership a
       method: payload ? 'POST' : 'GET', url: '/api/v1' + path, headers: { authorization: 'Bearer ' + actor }, payload,
     });
     try {
-      const payload = { selectedPath: 'production', fabricId, quantity: 100, deliveryPincode: '395001', contactPhone: '0000000000' };
+      const payload = { idempotencyKey: randomUUID(), selectedPath: 'production', fabricId, quantity: 100, deliveryPincode: '395001', contactPhone: '+12025550123' };
       assert.equal((await call('buyer', '/buyer/inquiries/from-fabric', { ...payload, quantity: 99 })).statusCode, 400);
       const created = await call('buyer', '/buyer/inquiries/from-fabric', payload);
       assert.equal(created.statusCode, 201, created.body);
@@ -62,7 +63,7 @@ test('catalog RFQ requires forwarding and quote release, with record ownership a
       assert.deepEqual(secondPage.items, []);
       assert.equal(secondPage.totals.total, 1);
       await db.supplierProfile.update({ where: { userId: ids.supplier }, data: { status: 'SUSPENDED' } });
-      assert.equal((await call('supplier', matchPath)).statusCode, 404);
+      assert.equal((await call('supplier', matchPath)).statusCode, 403);
     } finally {
       await db.user.deleteMany({ where: { id: { in: Object.values(ids) } } });
     }

@@ -1,4 +1,5 @@
 "use client";
+import SubmissionDialog from "./SubmissionDialog";
 import { useState } from "react";
 import { batchSubmissionSchema } from "../../../../../src/domains/rfq/batch/schema";
 import { buildBatch, duplicateLine, newLine, type RfqLine } from "./draft";
@@ -166,6 +167,9 @@ export default function Builder({ buyerId }: { buyerId: string }) {
           />
         </div>
       </div>
+      <SubmissionDialog busy={builder.busy} result={builder.result} receiptReady={builder.receiptReady}
+        warning={builder.receiptWarning} onSaveReceipt={builder.saveReceipt}
+        onReset={() => { builder.reset(); setExpanded(undefined); }} />
       {imageMode && <ImageTextWorkspace disabled={locked || uploading || !!builder.storageError}
         capacity={200 - (unchangedFirst ? 0 : lines.length)} onBack={onBuilderMode}
         onAdd={line => {

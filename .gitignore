@@ -1,0 +1,5 @@
+# Local backups, cloud credentials and restore evidence must stay private.
+.deployment-private/
+.do/*.local.*
+*.dump
+*.backup

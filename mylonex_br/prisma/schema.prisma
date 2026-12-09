@@ -19,6 +19,9 @@ enum SupplierStatus {
   PENDING
   APPROVED
   SUSPENDED
+  PAUSED
+  REMOVED
+  DELETED
 }
 
 model User {
@@ -33,6 +36,7 @@ model User {
   supplierProfile SupplierProfile?
   requests CommunicationRequest[]
   rfqBatches RfqBatch[]
+  buyerAcknowledgements BuyerAcknowledgement[]
   conversations Conversation[]
   profileRateLimits ProfileRateLimit[]
 
@@ -73,6 +77,7 @@ model SupplierProfile {
   whatsappConsent Boolean @default(false) @map("whatsapp_consent")
   whatsappConsentAt DateTime? @map("whatsapp_consent_at")
   updatedAt   DateTime       @updatedAt
+  orders Order[]
   catalogs SupplierCatalog[]
   fabricCollections FabricCollection[]
   wovenProducts WovenProduct[]
@@ -88,6 +93,9 @@ model BuyerProfile {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   company   String?
   phone     String?
+  whatsappConsent Boolean @default(false) @map("whatsapp_consent")
+  whatsappConsentAt DateTime? @map("whatsapp_consent_at")
+  whatsappConsentSource String? @map("whatsapp_consent_source")
   gstNumber String?  @map("gst_number") // optional GST/tax ID
   city      String?
   address String? @map("billing_address")
@@ -295,6 +303,7 @@ model CommunicationRequestMatch {
 model CommunicationRequestResponse {
   id             String                    @id @default(uuid())
   requestMatchId String                    @unique @map("request_match_id")
+  order Order?
   requestMatch   CommunicationRequestMatch @relation(fields: [requestMatchId], references: [id], onDelete: Cascade)
 
   supplierId String          @map("supplier_id")
@@ -502,4 +511,61 @@ model WhatsAppWebhookEvent {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("whatsapp_webhook_events")
+}
+
+model BuyerAcknowledgement {
+  id String @id
+  buyerId String
+  buyer User @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  rfqNumbers String[]
+  recipient String?
+  status String @default("QUEUED")
+  messageId String? @unique
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  errorCode String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, nextAttemptAt])
+  @@map("buyer_acknowledgements")
+}
+
+// Projection of existing legacy order tables. No database migration required.
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAYMENT_RECEIVED
+  PRODUCTION
+  READY_FOR_DISPATCH
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+}
+model Order {
+  id String @id @default(uuid())
+  orderNumber String @unique @map("order_number")
+  orderType String @map("order_type")
+  responseId String? @unique @map("response_id")
+  response CommunicationRequestResponse? @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  sampleId String? @unique @map("sample_id")
+  buyerId String @map("buyer_id")
+  supplierId String @map("supplier_id")
+  supplier SupplierProfile @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  status OrderStatus @default(PENDING_PAYMENT)
+  trackingNumber String? @map("tracking_number")
+  invoiceUrl String? @map("invoice_url")
+  purchaseOrderUrl String? @map("purchase_order_url")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  milestones OrderMilestone[]
+  @@map("orders")
+}
+model OrderMilestone {
+  id String @id @default(uuid())
+  orderId String @map("order_id")
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  title String
+  description String?
+  status OrderStatus
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("order_milestones")
 }

@@ -8,6 +8,9 @@ export const signupIntent = z.object({
   id: z.string(),
   email: z.email(),
   ...buyerProfileFields,
+  whatsappConsent: z.boolean().optional(),
+  whatsappConsentAt: z.iso.datetime().nullable().optional(),
+  whatsappConsentSource: z.literal('registration').optional(),
 });
 type Intent = z.infer<typeof signupIntent>;
 export type Identity = { id: string; email: string; intent?: Intent };
@@ -35,7 +38,10 @@ export function requireBuyerRecord<T extends { role: string }>(user: T | null): 
 export async function ensureBuyer(db: PrismaClient, identity: Identity) {
   const { id, email, intent } = identity;
   const details = intent?.id === id && intent.email === email ? intent : undefined;
-  const profile = details ? { company: details.company, phone: details.phone, gstNumber: details.gstNumber || null } : {};
+  const profile = details ? { company: details.company, phone: details.phone, gstNumber: details.gstNumber || null,
+    whatsappConsent: details.whatsappConsent ?? false,
+    whatsappConsentAt: details.whatsappConsent ? new Date(details.whatsappConsentAt || Date.now()) : null,
+    whatsappConsentSource: details.whatsappConsent !== undefined ? 'registration' : null } : {};
 
   for (let attempt = 0; ; attempt++) {
     try {

@@ -1,25 +1,35 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { portalRequest } from '../../../shared/session/rfq-api'
 import { PortalBadge } from '../../../shared/components/PortalPanels'
 import type { Fabric } from './types'
 
 export default function FabricCard({ fabric }: { fabric: Fabric }) {
+  const submitting = useRef(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (busy) return
+    event.preventDefault(); if (submitting.current) return
     const form = new FormData(event.currentTarget)
+    submitting.current = true
     setBusy(true); setMessage('')
     try {
       const selectedShadeIds = form.getAll('shade')
-      const result = await portalRequest<{ id: string }>('/buyer/inquiries/from-fabric', {
+      const payload = {
         selectedPath: 'production', fabricId: fabric.id, quantity: Number(form.get('quantity')),
         deliveryPincode: form.get('pincode'), contactPhone: form.get('phone'), buyerMessage: form.get('message'),
         ...(selectedShadeIds.length ? { selectedShadeIds } : {}),
-      })
+      }
+      const storageKey = 'mylonex-quick-rfq:' + fabric.id
+      const fingerprint = JSON.stringify(payload)
+      const stored = sessionStorage.getItem(storageKey)
+      const prior = stored ? JSON.parse(stored) as { fingerprint: string; key: string } : null
+      const key = prior?.fingerprint === fingerprint ? prior.key : crypto.randomUUID()
+      // Persist before sending so a lost response or page reload can safely replay.
+      sessionStorage.setItem(storageKey, JSON.stringify({ fingerprint, key }))
+      const result = await portalRequest<{ id: string }>('/buyer/inquiries/from-fabric', { ...payload, idempotencyKey: key })
       window.location.assign('/buyer/inquiries/' + result.id)
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Could not submit the inquiry.') }
-    finally { setBusy(false) }
+    finally { submitting.current = false; setBusy(false) }
   }
   return <section id={'fabric-' + fabric.id} className="card scroll-mt-28 overflow-hidden">
     {fabric.imageUrls?.[0] ? <img src={fabric.imageUrls[0]} alt={fabric.fabricName} loading="lazy" className="aspect-[4/3] w-full object-cover" /> :

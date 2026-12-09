@@ -17,6 +17,7 @@ test('batch validates atomically, matches, and safely replays', { skip: !url }, 
   const app = Fastify();
   const buyerId = randomUUID();
   const adminId = randomUUID();
+  const otherBuyerId = randomUUID();
   const supplierUserId = randomUUID();
   const messageId = 'fixture:' + randomUUID();
   let deliveryId: string | undefined;
@@ -26,6 +27,7 @@ test('batch validates atomically, matches, and safely replays', { skip: !url }, 
   try {
     await db.user.createMany({ data: [
       { id: buyerId, role: 'BUYER', email: buyerId + '@example.test' },
+      { id: otherBuyerId, role: 'BUYER', email: otherBuyerId + '@example.test' },
       { id: adminId, role: 'ADMIN', email: adminId + '@example.test' },
       { id: supplierUserId, role: 'SUPPLIER', email: supplierUserId + '@example.test' },
     ] });
@@ -46,7 +48,7 @@ test('batch validates atomically, matches, and safely replays', { skip: !url }, 
       gsm: 140, width: '58 inches', weaveType: 'Twill', fabricState: 'dyed', colorInfo: 'Navy', dyeMethod: 'piece_dyed',
       dyeColorType: 'reactive', endUse: 'Shirting', selectedPath: 'production', quantity: 1500,
       deliveryPincode: '400001', deliveryCountry: 'India', deliveryState: 'Maharashtra', deliveryCity: 'Mumbai',
-      productionCycle: 'made_to_order', contactPhone: '0000000000', certifications: [] };
+      productionCycle: 'made_to_order', contactPhone: '+12025550123', certifications: [] };
     const input = { idempotencyKey: randomUUID(), lines: [{ lineId: randomUUID(), inquiry }] };
     const invalid = { ...input, lines: [...input.lines, { lineId: randomUUID(), inquiry: { ...inquiry, quantity: -1 } }] };
     assert.equal((await request(buyerId, '/buyer/inquiries/batch', invalid)).statusCode, 400);
@@ -103,6 +105,16 @@ test('batch validates atomically, matches, and safely replays', { skip: !url }, 
     assert.deepEqual((await request(buyerId, '/buyer/inquiries/' + id)).json().quotes, []);
     assert.equal((await request(adminId, '/admin/rfq-review/quotes/' + quote.id, { decision: 'approve' })).statusCode, 200);
     assert.equal((await request(buyerId, '/buyer/inquiries/' + id)).json().quotes[0].price, '52');
+    const large = await request(buyerId, '/buyer/inquiries/batch', { idempotencyKey: randomUUID(),
+      lines: Array.from({ length: 23 }, () => ({ lineId: randomUUID(), inquiry })) });
+    assert.equal(large.statusCode, 200, large.body);
+    const batchId = large.json().data.batchId;
+    const focused = await request(buyerId, '/buyer/inquiries?submission=' + batchId + '&page=9&status=quoted&q=unrelated');
+    assert.equal(focused.statusCode, 200, focused.body);
+    assert.equal(focused.json().items.length, 23);
+    assert.equal(focused.json().pageSize, 200);
+    assert.equal((await request(otherBuyerId, '/buyer/inquiries?submission=' + batchId)).statusCode, 404);
+
   } finally {
     if (originalSecret === undefined) delete process.env.WHATSAPP_APP_SECRET;
     else process.env.WHATSAPP_APP_SECRET = originalSecret;
@@ -112,7 +124,7 @@ test('batch validates atomically, matches, and safely replays', { skip: !url }, 
     else process.env.WHATSAPP_PHONE_NUMBER_ID = originalPhone;
     await db.whatsAppWebhookEvent.deleteMany({ where: { id: { in: [messageId, ...(deliveryId ? [deliveryId] : [])] } } });
     await app.close();
-    await db.user.deleteMany({ where: { id: { in: [buyerId, adminId, supplierUserId] } } });
+    await db.user.deleteMany({ where: { id: { in: [buyerId, otherBuyerId, adminId, supplierUserId] } } });
     await db.$disconnect();
   }
 });

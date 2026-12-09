@@ -1,3 +1,4 @@
+import { recordBuyerDelivery } from './buyer-delivery.js';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
@@ -93,6 +94,7 @@ export async function registerWhatsAppWebhook(app: FastifyInstance, db: PrismaCl
       if (!parsed.success) return reply.code(400).send();
       for (const entry of parsed.data.entry ?? []) for (const change of entry.changes ?? []) {
         if (change.value?.metadata?.phone_number_id !== phoneId) continue;
+        for (const status of change.value.statuses ?? []) await recordBuyerDelivery(db, status);
         for (const message of change.value.messages ?? []) await processFlowReply(db, message);
       }
       return { ok: true };

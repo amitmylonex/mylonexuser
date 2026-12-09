@@ -1,3 +1,5 @@
+import RecentSubmission from './RecentSubmission'
+import { readSubmissionReceipt, dismissSubmissionReceipt } from './submission-receipt'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import DataState from '../../shared/components/DataState'
 import { PortalBadge, PortalBanner, PortalEmpty, PortalFact, PortalStat } from '../../shared/components/PortalPanels'
@@ -18,7 +20,8 @@ export type BuyerInquiryResults = {
 const browse = <a className="btn-primary" href="/buyer/inquiries/new">Create New Inquiry</a>
 const emptyItems: Row[] = []
 
-export default function BuyerInquiryList() {
+export default function BuyerInquiryList({ buyerId }: { buyerId: string }) {
+  const [receipt, setReceipt] = useState(() => readSubmissionReceipt(buyerId))
   const [status, setStatus] = useState<Filter>('all')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -91,6 +94,7 @@ export default function BuyerInquiryList() {
 
   return <div className="space-y-7">
     <PortalBanner label="Buyer Portal" title="My Inquiries" description="Track your fabric RFQs and supplier quotes." action={browse} />
+    {receipt && <RecentSubmission receipt={receipt} onDismiss={() => { dismissSubmissionReceipt(buyerId); setReceipt(null) }} />}
     {totals ? <section aria-label="Inquiry summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <PortalStat label="Total Inquiries" value={totals.total} />
       <PortalStat label="Production With Quotes" value={totals.withQuotes} tone="success" />
@@ -130,7 +134,7 @@ export default function BuyerInquiryList() {
       <DataState data={data} error={error} loading={loading} retry={refresh} />
       {loading && !data && [0, 1, 2].map(index => <InquirySkeleton key={index} />)}
       {latest && <><p className="text-sm text-[#667085]" aria-live="polite">{latest.filteredTotal} {latest.filteredTotal === 1 ? 'record' : 'records'}</p>
-        {items.length ? <ul aria-label="Inquiry results" className="space-y-3">{items.map(item => <li key={item.id}><InquiryRow item={item} /></li>)}</ul> :
+        {items.length ? <ul aria-label="Inquiry results" className="space-y-3">{items.map(item => <li key={item.id} className={receipt?.lines.some(line => line.inquiryId === item.id) ? "rounded-2xl ring-2 ring-green-600" : undefined}><InquiryRow item={item} /></li>)}</ul> :
           !loading && !error &&
           <PortalEmpty title={query || status !== 'all' ? 'No matching inquiries' : 'No inquiries yet'}
             description={query || status !== 'all' ? 'Try a different search or status.' : 'Create your first RFQ to start receiving supplier quotes.'}

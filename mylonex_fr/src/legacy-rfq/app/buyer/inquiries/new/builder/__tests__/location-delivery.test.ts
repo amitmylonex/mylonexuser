@@ -225,7 +225,7 @@ describe("Deliver to location options and delivery fields regression", () => {
     expect(mapped1.deliveryCity).toBe("Mumbai");
     expect(mapped1.deliveryPincode).toBe("400001");
     expect(mapped1.deliveryAddress).toBe("Factory Unit 4, Lower Parel");
-    expect(mapped1.contactPhone).toBe("+91 9876543210");
+    expect(mapped1.contactPhone).toBe("+919876543210");
 
     // 2. batchInquirySchema validates mapped line successfully
     const parsed1 = batchInquirySchema.safeParse(mapped1);

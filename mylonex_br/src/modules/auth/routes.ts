@@ -34,9 +34,9 @@ export async function registerBuyerAuth(
 
     api.post('/buyer/signup', { bodyLimit: 16384 }, async (req, reply) => {
       const validated = signupSchema.safeParse(req.body);
-      if (!validated.success) throw new BuyerAccessError(400, 'Check your signup details and accept the terms and privacy policy.');
+      if (!validated.success) throw new BuyerAccessError(400, validated.error.issues.some(issue => issue.path[0] === 'phone') ? 'Enter a valid mobile number including the country code.' : 'Check your signup details and accept the terms and privacy policy.');
       const { db, admin, publicClient } = configured();
-      const { email, password, fullName, company, phone, gstNumber } = validated.data;
+      const { email, password, fullName, company, phone, gstNumber, whatsappConsent } = validated.data;
       const attempt = randomUUID();
       const { data, error } = await publicClient().auth.signUp({
         email, password,
@@ -67,7 +67,8 @@ export async function registerBuyerAuth(
       const original = signupIntent.safeParse(user.app_metadata.mylonex_buyer_signup);
       if (!original.success || original.data.id !== user.id || original.data.email !== email) {
         const saved = await admin.auth.admin.updateUserById(user.id, {
-          app_metadata: { mylonex_buyer_signup: { id: user.id, email, fullName, company, phone, gstNumber } },
+          app_metadata: { mylonex_buyer_signup: { id: user.id, email, fullName, company, phone, gstNumber, whatsappConsent,
+            whatsappConsentAt: whatsappConsent ? new Date().toISOString() : null, whatsappConsentSource: 'registration' } },
         });
         if (saved.error || !saved.data.user) throw new BuyerAccessError(503, 'Could not finish signup. Try again shortly or contact support.');
         provisionedIdentity = saved.data.user;

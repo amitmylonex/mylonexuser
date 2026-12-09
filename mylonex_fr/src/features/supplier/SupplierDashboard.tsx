@@ -7,9 +7,12 @@ const statusMessage = {
   APPROVED: 'Your supplier account is approved.',
   PENDING: 'Your supplier account is pending approval.',
   SUSPENDED: 'Your supplier account is suspended. Please contact support.',
+  PAUSED: 'Your supplier account is paused. Contact Admin to resume.',
+  REMOVED: 'Your supplier account is archived. Contact Admin.',
+  DELETED: 'Your supplier account is deleted. Contact support.',
 }
 
-export type SupplierTotals = { total: number; pending: number; responded: number }
+export type SupplierTotals = { total: number; pending: number; responded: number; declined: number }
 
 export default function SupplierDashboard({ account }: { account: Supplier }) {
   const profile = account.supplierProfile
@@ -31,10 +34,11 @@ function SupplierActivity() {
   return <section className="space-y-4">
     <h2 className="text-lg font-semibold">RFQ Activity</h2>
     <DataState data={data} error={error} loading={loading} retry={refresh} />
-    {data && <div className="grid gap-4 sm:grid-cols-3">
+    {data && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <PortalStat label="RFQs Received" value={data.totals.total} tone="primary" />
       <PortalStat label="Awaiting Response" value={data.totals.pending} tone="warning" />
       <PortalStat label="RFQs Responded" value={data.totals.responded} tone="success" />
+      <PortalStat label="Declined" value={data.totals.declined} tone="warning" />
     </div>}
     <a href="/supplier/inquiries" className="btn-outline">View Inquiries</a>
   </section>

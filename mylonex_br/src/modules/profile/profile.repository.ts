@@ -4,7 +4,7 @@ import type { ProfilePatch } from './profile.schemas.js';
 
 export const profileSelect = {
   id: true, email: true, role: true, fullName: true, createdAt: true, updatedAt: true,
-  buyerProfile: { select: { company: true, phone: true, gstNumber: true, city: true,
+  buyerProfile: { select: { company: true, phone: true, whatsappConsent: true, gstNumber: true, city: true,
     address: true, designation: true, state: true, pincode: true, avatarPath: true, updatedAt: true } },
 } satisfies Prisma.UserSelect;
 export type ProfileRecord = Prisma.UserGetPayload<{ select: typeof profileSelect }>;
@@ -17,9 +17,12 @@ export function profileRepository(db: PrismaClient) {
     },
     async update(userId: string, input: ProfilePatch) {
       const { fullName, ...fields } = input;
+      const profileFields = { ...fields, ...(fields.whatsappConsent !== undefined ? {
+        whatsappConsentAt: fields.whatsappConsent ? new Date() : null, whatsappConsentSource: 'profile',
+      } : {}) };
       return db.user.update({ where: { id: userId, role: 'BUYER' },
         data: { ...(fullName !== undefined ? { fullName } : {}),
-          buyerProfile: Object.keys(fields).length ? { upsert: { create: fields, update: fields } } : undefined }, select: profileSelect });
+          buyerProfile: Object.keys(fields).length ? { upsert: { create: profileFields, update: profileFields } } : undefined }, select: profileSelect });
     },
     async replaceAvatar(userId: string, path: string | null) {
       return db.$transaction(async tx => {

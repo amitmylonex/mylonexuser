@@ -1,0 +1,11 @@
+.rfq-submission-dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; margin: auto; padding: 28px; border: 1px solid #dce1ed; border-radius: 20px; color: #111c38; background: white; box-shadow: 0 20px 80px #111c3830; }
+.rfq-submission-dialog::backdrop { background: #111c3866; }
+.rfq-submission-dialog h2 { font-size: 1.4rem; font-weight: 700; margin: 0 0 12px; }
+.rfq-submission-dialog p { margin: 12px 0; }
+.rfq-success-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e9f8ed; color: #15803d; font-size: 24px; margin-bottom: 16px; }
+.rfq-saved-references { max-height: min(230px, 30dvh); overflow-y: auto; list-style: none; padding: 12px 16px; border: 1px solid #dce1ed; border-radius: 10px; background: #f8faff; margin: 16px 0; }
+.rfq-saved-references li { padding: 5px 0; font-weight: 600; overflow-wrap: anywhere; }
+.rfq-submission-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.rfq-submission-note { color: #596780; font-size: 12px; }
+.rfq-submission-note a { text-decoration: underline; }
+@media (max-width: 480px) { .rfq-submission-dialog { padding: 20px; } .rfq-submission-actions > * { width: 100%; text-align: center; } }

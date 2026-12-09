@@ -1,3 +1,4 @@
+import { enqueueBuyerAcknowledgement } from './buyer-acknowledgement.js';
 import { createHash, randomUUID } from 'node:crypto';
 import type { PrismaClient } from '@prisma/client';
 import { batchSubmissionSchema, batchResultSchema, BatchConflictError } from './legacy/src/domains/rfq/batch/schema.js';
@@ -55,6 +56,7 @@ export async function submitBuyerBatch(db: PrismaClient, buyerId: string, raw: u
         const complete = result.lines.map(line => line.lineId);
         await tx.rfqBatch.create({ data: { id: result.batchId, buyerId, idempotencyKey: input.idempotencyKey,
           payloadHash, result, claimedLineIds: complete, completedLineIds: complete } });
+        await enqueueBuyerAcknowledgement(tx, result.batchId, buyerId, result.lines.map(line => line.rfqNumber));
         return { ...result, dispatch: { claimed: complete.length, completed: complete.length, failed: 0 } };
       }, { maxWait: 15000, timeout: 30000 });
     } catch (error) {

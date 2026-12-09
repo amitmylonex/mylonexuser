@@ -1,0 +1,8 @@
+{
+  "name": "mylonex-postgres",
+  "engine": "pg",
+  "version": "17",
+  "region": "blr1",
+  "size": "db-s-1vcpu-1gb",
+  "num_nodes": 1
+}

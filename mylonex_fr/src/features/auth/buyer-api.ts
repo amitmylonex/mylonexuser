@@ -16,6 +16,7 @@ export type SignupInput = {
   company: string
   phone: string
   gstNumber: string
+  whatsappConsent?: boolean
   agreedToTerms: boolean
 }
 

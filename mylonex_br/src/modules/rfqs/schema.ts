@@ -1,9 +1,11 @@
 import { z } from 'zod';
+import { contactPhoneSchema } from './legacy/src/domains/rfq/contact-phone.js';
 
 const int = z.number().int().positive().max(2147483647);
 const text = z.string().trim();
 export const idSchema = z.object({ id: z.uuid() });
 export const productionRfq = z.object({
+  idempotencyKey: z.uuid(),
   selectedPath: z.literal('production'),
   fabricId: z.uuid(),
   quantity: int,
@@ -11,7 +13,7 @@ export const productionRfq = z.object({
   deliveryCountry: text.min(1).optional(),
   deliveryState: text.min(1).optional(),
   deliveryCity: text.min(1).optional(),
-  contactPhone: text.min(10),
+  contactPhone: contactPhoneSchema,
   targetPriceMin: z.number().positive().optional(),
   targetPriceMax: z.number().positive().optional(),
   requiredDeliveryDate: z.iso.date().optional(),
@@ -25,18 +27,17 @@ export const productionRfq = z.object({
 export type ProductionRfq = z.infer<typeof productionRfq>;
 
 const charge = z.coerce.number().nonnegative().optional();
-const optionalTrimmed = text.transform(value => value || undefined).optional();
 export const quote = z.object({
   price: z.coerce.number().positive().max(9999999999.99),
   leadTimeDays: z.coerce.number().int().positive().max(2147483647),
   moq: z.coerce.number().int().positive().max(2147483647),
-  dispatchLocation: text.min(1),
+  dispatchLocation: text.min(1).max(200),
   quoteType: z.enum(['exact', 'indicative']).default('indicative'),
-  sampleAvailability: optionalTrimmed,
-  additionalNotes: optionalTrimmed,
-  notes: optionalTrimmed,
+  sampleAvailability: text.max(500).transform(value => value || undefined).optional(),
+  additionalNotes: text.max(2000).transform(value => value || undefined).optional(),
+  notes: text.max(2000).transform(value => value || undefined).optional(),
   totalValueEstimate: z.object({ gst: charge, delivery: charge, otherCharges: charge, total: charge }).optional(),
-  responseImageUrls: z.array(z.url()).default([]),
+  responseImageUrls: z.array(z.url()).max(5).default([]),
 });
 export type Quote = z.infer<typeof quote>;
 

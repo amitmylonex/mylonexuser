@@ -13,6 +13,7 @@ async function mutate(path: string, method: string, body?: BodyInit, json = fals
   return data
 }
 export const saveProfile = (input: ProfileInput) => mutate('/me/profile', 'PATCH', JSON.stringify(input), true)
+export const saveWhatsAppPreference = (whatsappConsent: boolean) => mutate('/me/profile', 'PATCH', JSON.stringify({ whatsappConsent }), true)
 export const removeAvatar = () => mutate('/me/avatar', 'DELETE')
 export function uploadAvatar(file: File) {
   const data = new FormData(); data.append('avatar', file)

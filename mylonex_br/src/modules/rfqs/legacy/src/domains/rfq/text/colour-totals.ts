@@ -98,7 +98,10 @@ export function reconcileColourTotal(text: string, result: TextFields) {
   }
   const sum = [...allocations.values()].reduce((a, b) => a + b, 0);
   const hasColourOr = (result.colourAlternatives && result.colourAlternatives.length > 0) || new RegExp(`\\b(?:${COLOUR})\\s+(?:\\d+\\s*(?:m|metres?|meters?|mtrs?)\\b\\s*)?(?:or|either)\\b`, "i").test(text);
-  const hasIncompleteWords = hasIncompleteColourList(text) || /\b(?:rolls?|pieces?|pcs|kilograms?|kg)\b/i.test(text);
+  // Piece-dyed / piece dyeing describe processing, not an order measured in pieces.
+  // Only this unit-role check is masked; keep original text and evidence offsets intact.
+  const quantityUnitSource = text.replace(/\bpiece[\s\p{Dash_Punctuation}]*(?:dyed|dyeing)\b/giu, "");
+  const hasIncompleteWords = hasIncompleteColourList(text) || /\b(?:rolls?|pieces?|pcs|kilograms?|kg)\b/i.test(quantityUnitSource);
   const complete = !uncertain && Number.isInteger(sum) && sum <= 2147483647
     && (result.colours.length > 0
       ? result.colours.every(c => {
