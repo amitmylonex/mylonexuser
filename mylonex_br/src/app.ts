@@ -1,4 +1,5 @@
 import { startBuyerDeliveryWorker } from './modules/rfqs/whatsapp/buyer-delivery.js';
+import { startSupplierReplyWorker } from './modules/rfqs/whatsapp/supplier-replies.js';
 import Fastify, { LogController } from 'fastify';
 import cors from '@fastify/cors';
 import type { AppConfig } from './config.js';
@@ -37,6 +38,6 @@ export async function buildApp(config: AppConfig) {
     catch { return reply.code(503).send({ status: 'unavailable' }); }
   });
 
-  app.addHook('onReady', async () => { startBuyerDeliveryWorker(app, db); });
+  app.addHook('onReady', async () => { startBuyerDeliveryWorker(app, db); startSupplierReplyWorker(app, db); });
   return app;
 }
