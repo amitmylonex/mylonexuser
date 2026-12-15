@@ -4,6 +4,14 @@ import { config as loadEnv } from 'dotenv';
 loadEnv({ path: fileURLToPath(new URL('../.env', import.meta.url)), quiet: true });
 
 const production = process.env.NODE_ENV === 'production';
+const additionalFrontendOrigins = (process.env.ADDITIONAL_FRONTEND_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean);
+for (const origin of additionalFrontendOrigins) {
+  const url = new URL(origin);
+  if (url.origin !== origin || url.username || url.password ||
+      (production ? url.protocol !== 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) : !['http:', 'https:'].includes(url.protocol))) {
+    throw new Error('ADDITIONAL_FRONTEND_ORIGINS must contain exact HTTP(S) origins (HTTPS in production)');
+  }
+}
 if (production) {
   for (const name of ['FRONTEND_ORIGIN', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY', 'DATABASE_URL']) {
     if (!process.env[name]) throw new Error(`Missing production setting: ${name}`);
@@ -25,6 +33,7 @@ export interface AppConfig {
   port: number;
   host: string;
   frontendOrigin: string;
+  additionalFrontendOrigins?: string[];
   adminOrigin?: string;
   supabaseUrl: string;
   supabaseKey: string;
@@ -36,6 +45,7 @@ export const config: AppConfig = {
   port: Number(process.env.PORT || 4000),
   host: process.env.HOST || (production ? '0.0.0.0' : '127.0.0.1'),
   frontendOrigin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173',
+  additionalFrontendOrigins,
   adminOrigin: process.env.ADMIN_ORIGIN || (production ? undefined : 'http://localhost:5174'),
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabaseKey: process.env.SUPABASE_PUBLISHABLE_KEY || '',

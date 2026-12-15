@@ -1,3 +1,4 @@
+import { allowsFrontendOrigin, type FrontendOrigins } from '../../infrastructure/frontend-origins.js';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
 import type { createSessionVerifier } from '../auth/verify-session.js';
@@ -8,12 +9,12 @@ import { avatarStorage, prepareAvatar } from './profile.avatar.js';
 import { profileService, changePassword } from './profile.service.js';
 import { profileRateLimit } from './profile.rate-limit.js';
 
-export async function registerProfileRoutes(app: FastifyInstance, session: ReturnType<typeof createSessionVerifier>, origin: string) {
+export async function registerProfileRoutes(app: FastifyInstance, session: ReturnType<typeof createSessionVerifier>, origin: FrontendOrigins) {
   await app.register(async api => {
     api.addHook('onRequest', async (req, reply) => {
       reply.header('Cache-Control', 'no-store');
       reply.header('X-Request-Id', req.id);
-      if (req.headers.origin && req.headers.origin !== origin) throw new BuyerAccessError(403, 'This origin is not allowed.');
+      if (!allowsFrontendOrigin(origin, req.headers.origin)) throw new BuyerAccessError(403, 'This origin is not allowed.');
     });
     api.setErrorHandler((error, req, reply) => {
       if (error instanceof BuyerAccessError) {

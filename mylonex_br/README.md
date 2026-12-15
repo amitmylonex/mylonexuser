@@ -90,3 +90,9 @@ curl.exe -i -X POST http://localhost:4000/api/v1/buyer/session
 ```
 
 Both buyer requests should return `401`. See the frontend README for browser checks.
+# Additional frontend deployments
+
+Keep `FRONTEND_ORIGIN` as the primary site and email callback origin. To allow another deployed buyer/supplier frontend without removing the existing one, set `ADDITIONAL_FRONTEND_ORIGINS` to a comma-separated list of exact origins, for example `https://mylonexuser.amplify.app`. Production values must be HTTPS origins without paths or trailing slashes. Restart/redeploy the backend after changing them.
+
+The same allowlist controls CORS and buyer/supplier write-origin guards. `ADMIN_ORIGIN` remains separate; adding a frontend origin does not grant an account an admin role. Do not use wildcard origins, disable authentication, or put backend secrets in frontend environment variables.
+

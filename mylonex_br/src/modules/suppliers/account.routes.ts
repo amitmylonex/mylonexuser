@@ -1,3 +1,4 @@
+import { allowsFrontendOrigin, type FrontendOrigins } from '../../infrastructure/frontend-origins.js';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { createSessionVerifier } from '../auth/verify-session.js';
@@ -16,11 +17,11 @@ const password = z.object({ currentPassword: z.string().min(1).max(128), newPass
   .strict().refine(input => input.newPassword === input.confirmPassword, 'Passwords must match.')
   .refine(input => input.currentPassword !== input.newPassword, 'Choose a different password.');
 
-export async function registerSupplierAccountRoutes(app: FastifyInstance, session: ReturnType<typeof createSessionVerifier>, origin: string) {
+export async function registerSupplierAccountRoutes(app: FastifyInstance, session: ReturnType<typeof createSessionVerifier>, origin: FrontendOrigins) {
   await app.register(async api => {
     api.addHook('onRequest', async (req, reply) => {
       reply.header('Cache-Control', 'no-store');
-      if (req.headers.origin && req.headers.origin !== origin) throw new BuyerAccessError(403, 'This origin is not allowed.');
+      if (!allowsFrontendOrigin(origin, req.headers.origin)) throw new BuyerAccessError(403, 'This origin is not allowed.');
     });
     api.setErrorHandler((error, _req, reply) => {
       if (error instanceof BuyerAccessError) return reply.code(error.status).send({ message: error.message });

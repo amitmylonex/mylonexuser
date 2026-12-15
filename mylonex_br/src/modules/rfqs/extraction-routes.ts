@@ -1,3 +1,4 @@
+import { allowsFrontendOrigin, type FrontendOrigins } from '../../infrastructure/frontend-origins.js';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { createSessionVerifier } from '../auth/verify-session.js';
@@ -14,12 +15,12 @@ import { extractVoiceTranscript, transcribeAudio } from './legacy/src/domains/rf
 const imageForm = z.object({ image: z.instanceof(File), consent: z.literal('openai-image-extraction'), mode: z.literal('transcribe').optional() }).strict();
 type SessionVerifier = ReturnType<typeof createSessionVerifier>;
 
-export function registerExtractionRoutes(api: FastifyInstance, session: SessionVerifier, origin: string) {
+export function registerExtractionRoutes(api: FastifyInstance, session: SessionVerifier, origin: FrontendOrigins) {
   const requests = new Map<string, { count: number; expires: number }>();
   api.addContentTypeParser('multipart/form-data', { parseAs: 'buffer' }, (_request, body, done) => done(null, body));
   function guard(req: FastifyRequest, key: string, limit: number) {
     return async () => {
-      if (req.headers.origin && req.headers.origin !== origin) throw new BuyerAccessError(403, 'Cross-origin processing is not allowed.');
+      if (!allowsFrontendOrigin(origin, req.headers.origin)) throw new BuyerAccessError(403, 'Cross-origin processing is not allowed.');
       const result = await session.applicationUser(req.headers.authorization);
       const user = result.account;
       if (user?.role !== 'BUYER') throw new BuyerAccessError(403, 'Buyer access is required.');

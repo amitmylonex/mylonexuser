@@ -1,3 +1,4 @@
+import { allowsFrontendOrigin, type FrontendOrigins } from '../../infrastructure/frontend-origins.js';
 import { registerSupplierInquiryRoutes } from '../suppliers/inquiry.routes.js';
 import type { FastifyInstance } from 'fastify';
 import type { UserRole, Prisma, CommunicationRequestResponseStatus } from '@prisma/client';
@@ -39,7 +40,7 @@ function validate<T>(schema: z.ZodType<T>, value: unknown): T {
   return result.data;
 }
 
-export async function registerRfqRoutes(app: FastifyInstance, session: ReturnType<typeof createSessionVerifier>, origin = 'http://localhost:5173') {
+export async function registerRfqRoutes(app: FastifyInstance, session: ReturnType<typeof createSessionVerifier>, origin: FrontendOrigins = 'http://localhost:5173') {
   await app.register(async api => {
     api.addHook('onRequest', async (_req, reply) => { reply.header('Cache-Control', 'no-store'); });
     api.setErrorHandler((error, req, reply) => {
@@ -57,7 +58,7 @@ export async function registerRfqRoutes(app: FastifyInstance, session: ReturnTyp
     }
     registerExtractionRoutes(api, session, origin);
     api.post('/buyer/inquiries/batch', { bodyLimit: 2 * 1024 * 1024 }, async (req, reply) => {
-      if (req.headers.origin && req.headers.origin !== origin) throw new RfqError(403, 'Cross-origin batch submission is not allowed.');
+      if (!allowsFrontendOrigin(origin, req.headers.origin)) throw new RfqError(403, 'Cross-origin batch submission is not allowed.');
       const { db, id } = await actor(req.headers.authorization, 'BUYER');
       try {
         return { data: await submitBuyerBatch(db, id, req.body) };

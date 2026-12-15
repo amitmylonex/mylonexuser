@@ -1,3 +1,4 @@
+import { allowsFrontendOrigin, type FrontendOrigins } from '../../infrastructure/frontend-origins.js';
 import type { FastifyInstance } from 'fastify';
 import OpenAI from 'openai';
 import { ZodError } from 'zod';
@@ -9,7 +10,7 @@ import { chatRepository } from './repository.js';
 import { createChatService } from './service.js';
 import { createChatLoadControl } from './load-control.js';
 
-export async function registerChatRoutes(app: FastifyInstance, session: ReturnType<typeof createSessionVerifier>, origin: string) {
+export async function registerChatRoutes(app: FastifyInstance, session: ReturnType<typeof createSessionVerifier>, origin: FrontendOrigins) {
   const key = process.env.OPENAI_API_KEY;
   const client = key ? new OpenAI({ apiKey: key, timeout: 40000, maxRetries: 0 }) : null;
   const enter = createChatLoadControl();
@@ -17,7 +18,7 @@ export async function registerChatRoutes(app: FastifyInstance, session: ReturnTy
   await app.register(async api => {
     api.addHook('onRequest', async (req, reply) => {
       reply.header('Cache-Control', 'no-store');
-      if (req.headers.origin && req.headers.origin !== origin) throw new BuyerAccessError(403, 'Cross-origin chat requests are not allowed.');
+      if (!allowsFrontendOrigin(origin, req.headers.origin)) throw new BuyerAccessError(403, 'Cross-origin chat requests are not allowed.');
     });
     api.setErrorHandler((error, req, reply) => {
       if (error instanceof BuyerAccessError) {

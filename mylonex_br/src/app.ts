@@ -3,6 +3,7 @@ import { startSupplierReplyWorker } from './modules/rfqs/whatsapp/supplier-repli
 import Fastify, { LogController } from 'fastify';
 import cors from '@fastify/cors';
 import type { AppConfig } from './config.js';
+import { frontendOrigins } from './infrastructure/frontend-origins.js';
 import { createServices } from './infrastructure/services.js';
 import { registerHomeCatalog } from './modules/catalog/routes.js';
 import { registerBuyerAuth } from './modules/auth/routes.js';
@@ -19,18 +20,19 @@ export async function buildApp(config: AppConfig) {
     logger: { level: process.env.LOG_LEVEL || 'info' },
     logController: new LogController({ disableRequestLogging: true }),
   });
-  const origins = config.adminOrigin ? [config.frontendOrigin, config.adminOrigin] : [config.frontendOrigin];
+  const frontends = frontendOrigins(config);
+  const origins = config.adminOrigin ? [...frontends, config.adminOrigin] : frontends;
   await app.register(cors, { origin: origins, methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'] });
 
   app.get('/api/v1/health', async () => ({ status: 'ok', service: 'mylonex_br' }));
   const { db, buyerAuth } = createServices(app, config);
   registerHomeCatalog(app, db);
   await registerBuyerAuth(app, config.frontendOrigin, buyerAuth);
-  await registerRfqRoutes(app, createSessionVerifier(buyerAuth), config.frontendOrigin);
+  await registerRfqRoutes(app, createSessionVerifier(buyerAuth), frontends);
   await registerWhatsAppWebhook(app, db);
-  await registerChatRoutes(app, createSessionVerifier(buyerAuth), config.frontendOrigin);
-  await registerProfileRoutes(app, createSessionVerifier(buyerAuth), config.frontendOrigin);
-  await registerSupplierAccountRoutes(app, createSessionVerifier(buyerAuth), config.frontendOrigin);
+  await registerChatRoutes(app, createSessionVerifier(buyerAuth), frontends);
+  await registerProfileRoutes(app, createSessionVerifier(buyerAuth), frontends);
+  await registerSupplierAccountRoutes(app, createSessionVerifier(buyerAuth), frontends);
   await registerSupplierWorkspace(app, createSessionVerifier(buyerAuth));
   app.get('/api/v1/ready', async (_req, reply) => {
     if (!db) return reply.code(503).send({ status: 'unavailable' });
