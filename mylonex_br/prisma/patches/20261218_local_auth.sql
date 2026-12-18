@@ -1,5 +1,5 @@
 -- Additive patch: MyloNex-owned email/password login stored in PostgreSQL (replaces Supabase Auth).
--- Apply transactionally before deploying the API that uses it. Creates new tables only;
+-- Apply as the database owner (not the runtime role) before deploying the API that uses it. Creates new tables only;
 -- existing tables and rows are not modified. Safe to re-run.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -32,5 +32,14 @@ CREATE TABLE IF NOT EXISTS auth_refresh_tokens (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS auth_refresh_tokens_token_hash_key ON auth_refresh_tokens (token_hash);
 CREATE INDEX IF NOT EXISTS auth_refresh_tokens_user_id_idx ON auth_refresh_tokens (user_id);
+
+-- The API connects as the restricted runtime role, which only has access to tables granted
+-- to it explicitly. Run this patch as the database owner.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'mylonex_app') THEN
+    GRANT SELECT, INSERT, UPDATE, DELETE ON auth_credentials, auth_refresh_tokens TO mylonex_app;
+  END IF;
+END $$;
 
 COMMIT;
