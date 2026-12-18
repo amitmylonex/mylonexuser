@@ -25,11 +25,19 @@ export type LocalSession = {
 
 export type VerifiedLocalUser = { id: string; email: string; emailConfirmedAt: Date };
 
+/**
+ * Checks a password against the old Supabase Auth. Used only while sign-up and password reset
+ * still run on Supabase: a user who signed up or reset their password there gets that password
+ * saved to RDS on their next sign-in. Returns null for wrong passwords or unconfirmed emails.
+ */
+export type LegacyPasswordCheck = (email: string, password: string) => Promise<{ id: string; emailConfirmedAt: Date } | null>;
+
 export function normalizeEmail(email: unknown) {
   return typeof email === 'string' ? email.trim().toLowerCase() : '';
 }
 
-export function localAuthService(db: PrismaClient, jwtSecret: string, clock: () => number = Date.now) {
+export function localAuthService(db: PrismaClient, jwtSecret: string, clock: () => number = Date.now,
+  legacy: LegacyPasswordCheck | null = null) {
   async function issue(credential: { userId: string; email: string; sessionVersion: number },
     user: LocalSession['user']): Promise<LocalSession> {
     const now = clock();
@@ -44,6 +52,31 @@ export function localAuthService(db: PrismaClient, jwtSecret: string, clock: () 
 
   const userSelect = { id: true, email: true, role: true, fullName: true } as const;
 
+  // Saves a password that Supabase accepted, for an existing app user with the same id and email.
+  async function adoptLegacyLogin(email: string, password: string) {
+    if (!legacy || Buffer.byteLength(password, 'utf8') > 72) return null;
+    let found: Awaited<ReturnType<LegacyPasswordCheck>>;
+    try { found = await legacy(email, password); } catch { return null; }
+    if (!found) return null;
+    const user = await db.user.findUnique({ where: { id: found.id }, select: userSelect });
+    if (!user || user.email.trim().toLowerCase() !== email) return null;
+    const passwordHash = await hashPassword(password);
+    const existing = await db.authCredential.findUnique({ where: { userId: user.id }, select: { userId: true, email: true } });
+    if (!existing) {
+      const owner = await db.authCredential.findUnique({ where: { email }, select: { userId: true } });
+      if (owner) return null; // email belongs to another credential; never take it over
+      const created = await db.authCredential.create({ data: { userId: user.id, email, passwordHash,
+        emailConfirmedAt: found.emailConfirmedAt } });
+      return { credential: created, user };
+    }
+    if (existing.email !== email) return null;
+    // Password was changed on Supabase (e.g. reset): replace it and end older sessions.
+    const updated = await db.authCredential.update({ where: { userId: user.id }, data: {
+      passwordHash, emailConfirmedAt: found.emailConfirmedAt, sessionVersion: { increment: 1 }, failedAttempts: 0, lockedUntil: null } });
+    await db.authRefreshToken.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date(clock()) } });
+    return { credential: updated, user };
+  }
+
   return {
     async login(emailInput: unknown, passwordInput: unknown): Promise<LocalSession> {
       const email = normalizeEmail(emailInput);
@@ -56,6 +89,8 @@ export function localAuthService(db: PrismaClient, jwtSecret: string, clock: () 
       }
       const ok = await verifyPassword(password, credential?.passwordHash);
       if (!credential || !ok) {
+        const adopted = await adoptLegacyLogin(email, password);
+        if (adopted) return issue(adopted.credential, adopted.user);
         if (credential) {
           const attempts = credential.failedAttempts + 1;
           await db.authCredential.update({ where: { userId: credential.userId }, data: attempts >= MAX_FAILED_ATTEMPTS
