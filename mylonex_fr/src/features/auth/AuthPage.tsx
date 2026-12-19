@@ -1,5 +1,5 @@
 import { Fragment, useState, type FormEvent } from 'react'
-import { acceptBuyerSignup, signIn } from '../../shared/session/auth'
+import { signIn, signInAfterSignup } from '../../shared/session/auth'
 import AccountCard from '../../shared/components/AccountCard'
 import { paths, replaceRoute } from '../../routes'
 import { registerBuyer, type SignupInput } from './buyer-api'
@@ -7,7 +7,7 @@ import { registerBuyer, type SignupInput } from './buyer-api'
 async function signUp(input: SignupInput) {
   const result = await registerBuyer(input)
   return result.status === 'confirmation_required' ? null :
-    acceptBuyerSignup(result.accessToken, result.refreshToken)
+    signInAfterSignup(input.email, input.password)
 }
 
 const fields = [

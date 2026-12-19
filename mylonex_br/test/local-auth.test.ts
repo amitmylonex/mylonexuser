@@ -17,9 +17,10 @@ type Credential = { userId: string; email: string; passwordHash: string; emailCo
 type Refresh = { id: string; userId: string; tokenHash: string; sessionVersion: number; expiresAt: Date; revokedAt: Date | null };
 
 // Minimal in-memory stand-in for the Prisma calls the service makes.
-function fakeDb(options: { confirmed?: boolean; hash?: string } = {}) {
-  const users = new Map([['user-1', { id: 'user-1', email: 'buyer@example.com', role: 'BUYER', fullName: 'Buyer One' }]]);
-  const credentials = new Map<string, Credential>([['user-1', {
+function fakeDb(options: { confirmed?: boolean; hash?: string; noCredential?: boolean } = {}) {
+  const users = new Map([['user-1', { id: 'user-1', email: 'buyer@example.com', role: 'BUYER', fullName: 'Buyer One' }],
+    ['user-2', { id: 'user-2', email: 'new@example.com', role: 'BUYER', fullName: 'New Buyer' }]]);
+  const credentials = new Map<string, Credential>(options.noCredential ? [] : [['user-1', {
     userId: 'user-1', email: 'buyer@example.com', passwordHash: options.hash ?? bcrypt.hashSync(PASSWORD, 4),
     emailConfirmedAt: options.confirmed === false ? null : new Date('2026-01-01'), sessionVersion: 1, failedAttempts: 0, lockedUntil: null,
   }]]);
@@ -40,6 +41,10 @@ function fakeDb(options: { confirmed?: boolean; hash?: string } = {}) {
       },
       update: async ({ where, data }: { where: { userId: string }; data: Record<string, unknown> }) =>
         apply(credentials.get(where.userId)!, data),
+      create: async ({ data }: { data: Omit<Credential, 'sessionVersion' | 'failedAttempts' | 'lockedUntil'> }) => {
+        const row = { sessionVersion: 1, failedAttempts: 0, lockedUntil: null, ...data };
+        credentials.set(row.userId, row); return row;
+      },
     },
     authRefreshToken: {
       create: async ({ data }: { data: Refresh }) => { refresh.set(data.id, { ...data, revokedAt: null }); return data; },
@@ -199,4 +204,57 @@ test('session verifier accepts MyloNex tokens and still routes Supabase tokens t
   assert.equal(supabaseCalls, 1, 'legacy tokens still work during the switch-over');
   await assert.rejects(verifier.verified(`Bearer ${session.accessToken.slice(0, -2)}xx`), { status: 401 });
   await assert.rejects(createSessionVerifier(legacy as never, null).verified(`Bearer ${session.accessToken}`), { status: 503 });
+});
+
+const legacyOk = (accepted: Record<string, { id: string; password: string }>) => {
+  const calls: string[] = [];
+  const check = async (email: string, password: string) => {
+    calls.push(email);
+    const hit = accepted[email];
+    return hit && hit.password === password ? { id: hit.id, emailConfirmedAt: new Date('2026-12-01') } : null;
+  };
+  return { check, calls };
+};
+
+test('Supabase-only sign-ups get an RDS login on first sign-in', async () => {
+  const f = fakeDb();
+  const legacy = legacyOk({ 'new@example.com': { id: 'user-2', password: 'brand new pass' } });
+  const auth = localAuthService(f.db, SECRET, Date.now, legacy.check);
+  const session = await auth.login('New@Example.com', 'brand new pass');
+  assert.equal(session.user.id, 'user-2');
+  assert.match(f.credentials.get('user-2')!.passwordHash, /^\$2b\$12\$/);
+  // Next time it signs in locally without asking Supabase.
+  await auth.login('new@example.com', 'brand new pass');
+  assert.equal(legacy.calls.length, 1);
+});
+
+test('a password reset done on Supabase replaces the RDS password and ends old sessions', async () => {
+  const f = fakeDb();
+  const legacy = legacyOk({ 'buyer@example.com': { id: 'user-1', password: 'reset on supabase' } });
+  const auth = localAuthService(f.db, SECRET, Date.now, legacy.check);
+  const before = await auth.login('buyer@example.com', PASSWORD);
+  await auth.login('buyer@example.com', 'reset on supabase');
+  assert.equal(f.credentials.get('user-1')!.sessionVersion, 2);
+  assert.equal(await auth.verifyAccess(before.accessToken), null);
+  await assert.rejects(auth.login('buyer@example.com', PASSWORD), { status: 400 }, 'old password no longer works');
+});
+
+test('fallback never signs in on a wrong password, mismatched email, taken email, or while locked', async () => {
+  let now = Date.UTC(2026, 11, 18);
+  const f = fakeDb();
+  // Supabase says this login belongs to user-1, but the email differs from user-1's app email.
+  const legacy = legacyOk({ 'other@example.com': { id: 'user-1', password: 'x-password' }, 'new@example.com': { id: 'user-2', password: 'p-password' } });
+  const auth = localAuthService(f.db, SECRET, () => now, legacy.check);
+  await assert.rejects(auth.login('new@example.com', 'wrong'), { status: 400 });
+  await assert.rejects(auth.login('other@example.com', 'x-password'), { status: 400 });
+  f.credentials.set('user-9', { userId: 'user-9', email: 'new@example.com', passwordHash: 'x', emailConfirmedAt: new Date(), sessionVersion: 1, failedAttempts: 0, lockedUntil: null });
+  await assert.rejects(auth.login('new@example.com', 'p-password'), { status: 400 }, 'email already owned by another credential');
+  assert.equal(f.credentials.has('user-2'), false);
+  f.credentials.delete('user-9');
+  for (let i = 0; i < MAX_FAILED_ATTEMPTS; i++) await assert.rejects(auth.login('buyer@example.com', 'wrong'));
+  const calls = legacy.calls.length;
+  await assert.rejects(auth.login('buyer@example.com', 'anything'), { status: 429 });
+  assert.equal(legacy.calls.length, calls, 'Supabase is not consulted while locked');
+  const failing = localAuthService(fakeDb({ noCredential: true }).db, SECRET, Date.now, async () => { throw new Error('supabase down'); });
+  await assert.rejects(failing.login('new@example.com', 'p-password'), { status: 400 });
 });
