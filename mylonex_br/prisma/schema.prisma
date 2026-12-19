@@ -39,7 +39,37 @@ model User {
   buyerAcknowledgements BuyerAcknowledgement[]
   conversations Conversation[]
   profileRateLimits ProfileRateLimit[]
+  authCredential AuthCredential?
 
+}
+
+// MyloNex-owned login (prisma/patches/20261218_local_auth.sql).
+model AuthCredential {
+  userId           String    @id @map("user_id")
+  email            String    @unique(map: "auth_credentials_email_key")
+  passwordHash     String    @map("password_hash")
+  emailConfirmedAt DateTime? @map("email_confirmed_at")
+  sessionVersion   Int       @default(1) @map("session_version")
+  failedAttempts   Int       @default(0) @map("failed_attempts")
+  lockedUntil      DateTime? @map("locked_until")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens    AuthRefreshToken[]
+  @@map("auth_credentials")
+}
+
+model AuthRefreshToken {
+  id             String    @id
+  userId         String    @map("user_id")
+  tokenHash      String    @unique(map: "auth_refresh_tokens_token_hash_key") @map("token_hash")
+  sessionVersion Int       @map("session_version")
+  expiresAt      DateTime  @map("expires_at")
+  revokedAt      DateTime? @map("revoked_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  credential     AuthCredential @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  @@index([userId], map: "auth_refresh_tokens_user_id_idx")
+  @@map("auth_refresh_tokens")
 }
 
 model Conversation {

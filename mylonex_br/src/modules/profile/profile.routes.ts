@@ -66,6 +66,10 @@ export async function registerProfileRoutes(app: FastifyInstance, session: Retur
     api.post('/me/password', { bodyLimit: 4096 }, async req => {
       const { user, id } = await actor(req, 'password');
       const input = passwordChange.parse(req.body);
+      // Accounts moved to MyloNex sign-in change their password in PostgreSQL; others still use Supabase.
+      if (session.local && await session.local.service.hasCredential(id)) {
+        return session.local.service.changePassword(id, input.currentPassword, input.newPassword);
+      }
       return changePassword(session.configured(), id, user.email!, input.currentPassword, input.newPassword);
     });
   }, { prefix: '/api/v1' });
