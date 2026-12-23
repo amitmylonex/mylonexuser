@@ -1,10 +1,9 @@
 export default function HeroText() {
   return (
     <div>
-      <p className="hero-eyebrow"><span aria-hidden="true" /> The fabric of better business</p>
       <h1 id="landing-title" className="landing-hero-text">
-        Textile sourcing.<br />
-        <span>Simply connected.</span>
+        <span className="hero-title-blue">Smarter infrastructure</span>{" "}
+        <span className="hero-title-green">for the textile ecosystem</span>
       </h1>
       <p className="hero-description">
         MyloNex simplifies textile sourcing, connecting buyers with suppliers

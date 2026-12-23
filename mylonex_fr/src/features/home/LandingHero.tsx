@@ -17,14 +17,6 @@ export default function LandingHero() {
           </div>
           <HeroFabricVisual />
         </div>
-        <div className="container-shell hero-process" aria-label="Your sourcing journey">
-          <span>A better way from fibre to finished fabric.</span>
-          <ol>
-            <li><b>01</b> Discover materials</li>
-            <li><b>02</b> Connect with suppliers</li>
-            <li><b>03</b> Move to production</li>
-          </ol>
-        </div>
       </div>
     </section>
   );

@@ -1,5 +1,7 @@
 # Local backups, cloud credentials and restore evidence must stay private.
 .deployment-private/
+/mylonex_br/mylonex-api-key.pem
+/impdocs/mylonex-api-key.pem
 .do/*.local.*
 *.dump
 *.backup

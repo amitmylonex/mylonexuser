@@ -3,7 +3,6 @@ import "./styles/landing-polish.css";
 import "./styles/scroll-story.css";
 import "./styles/loom-intro.css";
 import LandingScrollCoordinator from "./motion/LandingScrollCoordinator";
-import FabricRibbon from "./FabricRibbon";
 import Header from "../../shared/branding/Header";
 import LoomIntro from "./LoomIntro";
 import LandingHero from "./LandingHero";
@@ -13,8 +12,6 @@ import AISourcingExperience from "./AISourcingExperience";
 import MaterialIdentity from "./MaterialIdentity";
 import ProductionInfrastructure from "./ProductionInfrastructure";
 import FeaturedFabrics from "./FeaturedFabrics";
-import FeaturesSection from "./FeaturesSection";
-import BrowseReadyStockSection from "./BrowseReadyStockSection";
 import Footer from "../../shared/branding/Footer";
 import { useEffect, useState } from "react";
 import { request } from "../../shared/api";
@@ -68,11 +65,6 @@ export default function LandingPage() {
         <ProductionInfrastructure />
         
         <FeaturedFabrics items={fabrics} />
-        <FeaturesSection />
-        <div id="sourcing-finale" className="landing-finale" data-fabric-scene="finale">
-          <FabricRibbon variant="finale" />
-          <BrowseReadyStockSection />
-        </div>
       </main>
       
       <Footer />
