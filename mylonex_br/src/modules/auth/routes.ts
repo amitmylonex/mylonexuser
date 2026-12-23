@@ -16,8 +16,9 @@ export async function registerBuyerAuth(
   app: FastifyInstance,
   frontendOrigin: string,
   services: ReturnType<typeof createServices>['buyerAuth'],
+  local: ReturnType<typeof createServices>['localAuth'] = null,
 ) {
-  const session = createSessionVerifier(services);
+  const session = createSessionVerifier(services, local);
   const { configured, applicationUser } = session;
 
   await app.register(async api => {

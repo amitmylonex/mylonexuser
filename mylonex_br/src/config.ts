@@ -23,6 +23,9 @@ if (production) {
       throw new Error(`Production ${name} must be an HTTPS origin`);
     }
   }
+  if (process.env.AUTH_JWT_SECRET && Buffer.byteLength(process.env.AUTH_JWT_SECRET, 'utf8') < 32) {
+    throw new Error('AUTH_JWT_SECRET must be at least 32 bytes');
+  }
   const database = new URL(process.env.DATABASE_URL!);
   if (['localhost', '127.0.0.1', '[::1]'].includes(database.hostname) || !['require', 'verify-ca', 'verify-full'].includes(database.searchParams.get('sslmode') || '')) {
     throw new Error('Production DATABASE_URL must use a remote database with explicit TLS');
@@ -39,6 +42,8 @@ export interface AppConfig {
   supabaseKey: string;
   supabaseSecret: string;
   databaseUrl: string;
+  /** Signs MyloNex access tokens. Shared with the admin API. Local sign-in is off when empty. */
+  authJwtSecret?: string;
 }
 
 export const config: AppConfig = {
@@ -51,4 +56,5 @@ export const config: AppConfig = {
   supabaseKey: process.env.SUPABASE_PUBLISHABLE_KEY || '',
   supabaseSecret: process.env.SUPABASE_SECRET_KEY || '',
   databaseUrl: process.env.DATABASE_URL || '',
+  authJwtSecret: process.env.AUTH_JWT_SECRET || '',
 };

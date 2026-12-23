@@ -8,6 +8,7 @@ import { createServices } from './infrastructure/services.js';
 import { registerHomeCatalog } from './modules/catalog/routes.js';
 import { registerBuyerAuth } from './modules/auth/routes.js';
 import { createSessionVerifier } from './modules/auth/verify-session.js';
+import { registerLocalAuthRoutes } from './modules/auth/local/routes.js';
 import { registerRfqRoutes } from './modules/rfqs/routes.js';
 import { registerWhatsAppWebhook } from './modules/rfqs/whatsapp/inbound.js';
 import { registerChatRoutes } from './modules/chat/routes.js';
@@ -25,15 +26,17 @@ export async function buildApp(config: AppConfig) {
   await app.register(cors, { origin: origins, methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'] });
 
   app.get('/api/v1/health', async () => ({ status: 'ok', service: 'mylonex_br' }));
-  const { db, buyerAuth } = createServices(app, config);
+  const { db, buyerAuth, localAuth } = createServices(app, config);
+  const session = () => createSessionVerifier(buyerAuth, localAuth);
   registerHomeCatalog(app, db);
-  await registerBuyerAuth(app, config.frontendOrigin, buyerAuth);
-  await registerRfqRoutes(app, createSessionVerifier(buyerAuth), frontends);
+  await registerBuyerAuth(app, config.frontendOrigin, buyerAuth, localAuth);
+  await registerLocalAuthRoutes(app, localAuth?.service ?? null);
+  await registerRfqRoutes(app, session(), frontends);
   await registerWhatsAppWebhook(app, db);
-  await registerChatRoutes(app, createSessionVerifier(buyerAuth), frontends);
-  await registerProfileRoutes(app, createSessionVerifier(buyerAuth), frontends);
-  await registerSupplierAccountRoutes(app, createSessionVerifier(buyerAuth), frontends);
-  await registerSupplierWorkspace(app, createSessionVerifier(buyerAuth));
+  await registerChatRoutes(app, session(), frontends);
+  await registerProfileRoutes(app, session(), frontends);
+  await registerSupplierAccountRoutes(app, session(), frontends);
+  await registerSupplierWorkspace(app, session());
   app.get('/api/v1/ready', async (_req, reply) => {
     if (!db) return reply.code(503).send({ status: 'unavailable' });
     try { await db.$queryRaw`SELECT 1`; return { status: 'ready' }; }
