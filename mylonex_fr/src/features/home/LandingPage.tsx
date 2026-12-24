@@ -8,7 +8,8 @@ import LoomIntro from "./LoomIntro";
 import LandingHero from "./LandingHero";
 import TextileJourney from "./TextileJourney";
 import FabricDiscovery from "./FabricDiscovery";
-import AISourcingExperience from "./AISourcingExperience";
+// Hidden "Search less. Source smarter." section: uncomment this import and its tag below to show it again.
+// import AISourcingExperience from "./AISourcingExperience";
 import MaterialIdentity from "./MaterialIdentity";
 import ProductionInfrastructure from "./ProductionInfrastructure";
 import FeaturedFabrics from "./FeaturedFabrics";
@@ -58,8 +59,8 @@ export default function LandingPage() {
 
         <FabricDiscovery items={fabrics} />
 
-        <AISourcingExperience fabrics={fabrics} />
-        
+        {/* <AISourcingExperience fabrics={fabrics} /> */}
+
         <MaterialIdentity fabrics={fabrics} />
 
         <ProductionInfrastructure />

@@ -6,8 +6,8 @@ export default function HeroText() {
         <span className="hero-title-green">for the textile ecosystem</span>
       </h1>
       <p className="hero-description">
-        MyloNex simplifies textile sourcing, connecting buyers with suppliers
-        to find the right fabric and move from sampling to production.
+        MyloNex turns fragmented fabric sourcing into structured end-to-end
+        execution, from sampling to post-production satisfaction.
       </p>
     </div>
   );
