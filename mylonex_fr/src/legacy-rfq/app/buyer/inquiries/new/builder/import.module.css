@@ -1,5 +1,5 @@
 .dialog {
-  --rfq-blue: #3036ff;
+  --rfq-blue: #233DFF;
   --rfq-muted: #596780;
   --rfq-border: #dce1ed;
   width: min(920px, calc(100vw - 32px));
@@ -138,7 +138,7 @@
   margin-top: 12px;
 }
 .dropzone > svg {
-  color: #248239;
+  color: #7AD859;
   width: 25px;
   height: 25px;
 }

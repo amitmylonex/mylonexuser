@@ -4,8 +4,8 @@ import type { journeyFrame } from "./journey-state";
 
 const warpCount = 29;
 const weftCount = 19;
-const yarn = ["#9ab5ec", "#628ee4", "#b9caeb", "#6e9ad9"];
-const warpColor = (column: number) => column < 2 ? "#88d16e" : yarn[column % yarn.length];
+const yarn = ["#9AA6FF", "#6B7DFF", "#BDC5FF", "#7B8BFF"];
+const warpColor = (column: number) => column < 2 ? "#7AD859" : yarn[column % yarn.length];
 const weftColor = (row: number) => yarn[(row + 1) % yarn.length];
 
 function line(ctx: CanvasRenderingContext2D, x: number, y: number, toX: number, toY: number) {

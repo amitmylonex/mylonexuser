@@ -15,7 +15,7 @@
 .landing-root .landing-hero-text { font-weight: 650; line-height: 1.16; letter-spacing: -.045em; }
 .landing-root h2.landing-hero-text { font-size: clamp(2rem, 3.3vw, 3rem); }
 .landing-root .landing-eyebrow { color: var(--landing-accent); font-size: .6875rem; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
-.landing-root a:focus-visible, .landing-root button:focus-visible { outline: 3px solid #2f5fe3; outline-offset: 4px; }
+.landing-root a:focus-visible, .landing-root button:focus-visible { outline: 3px solid #233DFF; outline-offset: 4px; }
 .landing-root > header a, .landing-root > header button { min-height: 44px; }
 .landing-root > header > .container-shell { padding-block: 10px; }
 .landing-root > header nav > .group:focus-within > .invisible { visibility: visible; opacity: 1; transform: none; }

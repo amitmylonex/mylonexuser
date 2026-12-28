@@ -102,7 +102,7 @@ export default function ProductionInfrastructure() {
             </div>
             
             <Link
-              href="/buyer/chat"
+              href="mailto:hello@mylonex.com?subject=Production%20guidance"
               className="relative z-10 inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-bold text-slate-900 shadow-sm hover:bg-slate-100 transition-colors whitespace-nowrap"
             >
               Talk to an Expert →

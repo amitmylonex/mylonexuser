@@ -19,22 +19,22 @@ export default function ImportReview({ lines, onChange, editable, useAI = false 
 
       {editable && <p className={styles.hint}>Count: {line.count || "Not extracted"} · Construction: {line.construction || "Not extracted"}</p>}
       {line.gsmMin && line.gsmMax && line.gsmMin !== line.gsmMax && (
-        <small style={{ color: "#2563eb", fontWeight: 500 }}>
+        <small style={{ color: "#233DFF", fontWeight: 500 }}>
           GSM: Range {line.gsmMin}–{line.gsmMax} g/m² detected
         </small>
       )}
       {line.gsmBound && !line.draft.gsm && (
-        <small style={{ color: "#2563eb", fontWeight: 500 }}>
+        <small style={{ color: "#233DFF", fontWeight: 500 }}>
           GSM: {line.gsmBound.label} {line.gsmBound.value} g/m² detected
         </small>
       )}
       {line.gsmQualifier && !line.gsmMin && !line.gsmBound && !line.draft.gsm && (
-        <small style={{ color: "#2563eb", fontWeight: 500 }}>
+        <small style={{ color: "#233DFF", fontWeight: 500 }}>
           GSM: {line.gsmQualifier} detected
         </small>
       )}
       {line.quantityBound && (
-        <small style={{ color: "#2563eb", fontWeight: 500 }}>
+        <small style={{ color: "#233DFF", fontWeight: 500 }}>
           Quantity: {line.quantityBound.label} {line.quantityBound.value.toLocaleString()} m detected
         </small>
       )}

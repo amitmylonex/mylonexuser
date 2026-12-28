@@ -35,7 +35,7 @@ export function openAdmin(path: string) {
 
 export function portalRole(path: string) {
   const inquiryRole = inquiryPath.exec(path)?.[1]
-  if (path === paths.dashboards.BUYER || path === '/buyer/fabrics' || path === '/buyer/chat' ||
+  if (path === paths.dashboards.BUYER || path === '/buyer/fabrics' || /* AI chat is hidden until launch: path === '/buyer/chat' || */
       ['/buyer/profile', '/buyer/profile/edit', '/buyer/profile/password'].includes(path) ||
       inquiryRole === 'buyer' || path === '/buyer/inquiries/new') return 'BUYER'
   if (path === paths.dashboards.SUPPLIER || ['/supplier/profile', '/supplier/catalog', '/supplier/orders'].includes(path) || inquiryRole === 'supplier') return 'SUPPLIER'

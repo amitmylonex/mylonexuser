@@ -2,6 +2,7 @@ import SignOutButton from '../components/SignOutButton'
 import { useState } from "react";
 import Link from "../components/SiteLink";
 import LogoMark from "./LogoMark";
+import Wordmark from "./Wordmark";
 import type { Account } from "../session/portal-api";
 import { paths } from "../../routes";
 
@@ -14,7 +15,7 @@ type HeaderProps = {
 
 const navLinks = [
   { label: "Fabrics", href: "/buyer/fabrics" },
-  { label: "AI Assistant", href: "/buyer/chat" },
+  // AI chat is hidden until launch: { label: "AI Assistant", href: "/buyer/chat" },
 ];
 
 const companyLinks = [
@@ -76,9 +77,7 @@ export default function Header({ user, onSignOut, isLanding = false }: HeaderPro
         <Link href="/" className="inline-flex items-center gap-2.5 group">
           <LogoMark size={34} className="transition-transform group-hover:scale-105" />
           <div className="flex flex-col leading-none">
-            <span className="font-heading text-xl font-black tracking-tight text-slate-900">
-              MyloNex
-            </span>
+            <span className="font-heading text-xl font-black tracking-tight text-slate-900"><Wordmark /></span>
           </div>
         </Link>
 
@@ -157,7 +156,7 @@ export default function Header({ user, onSignOut, isLanding = false }: HeaderPro
               </Link>
               <Link
                 href="/auth/signup"
-                className="inline-flex items-center justify-center rounded-full bg-primary hover:bg-[#204ecb] text-white px-5 py-2 text-sm font-semibold shadow-[0_4px_14px_-2px_rgba(47,95,227,0.4)] hover:shadow-[0_6px_20px_-2px_rgba(47,95,227,0.5)] transition-all"
+                className="inline-flex items-center justify-center rounded-full bg-primary hover:bg-[#1A2FD6] text-white px-5 py-2 text-sm font-semibold shadow-[0_4px_14px_-2px_rgba(35,61,255,0.4)] hover:shadow-[0_6px_20px_-2px_rgba(35,61,255,0.5)] transition-all"
               >
                 Get Started
               </Link>

@@ -1,3 +1,7 @@
+// Brand palette. Blue #233DFF and green #7AD859; the other steps are tints and shades of them.
+const brandBlue = { 50: "#EEF0FF", 100: "#DDE1FF", 200: "#BDC5FF", 300: "#9AA6FF", 400: "#6B7DFF", 500: "#4158FF", 600: "#233DFF", 700: "#1A2FD6", 800: "#1626A8", 900: "#121F80" };
+const brandGreen = { 50: "#F1FBEE", 100: "#E2F7DB", 200: "#CDF0C1", 300: "#A9E594", 400: "#93E077", 500: "#7AD859", 600: "#7AD859", 700: "#357A1E", 800: "#2B6218", 900: "#214A13" };
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -14,6 +18,12 @@ module.exports = {
         display: ["var(--font-heading)", "Epilogue", "sans-serif"],
       },
       colors: {
+        "brand-blue": "#233DFF",
+        "brand-green": "#7AD859",
+        blue: brandBlue,
+        indigo: brandBlue,
+        green: brandGreen,
+        emerald: { ...brandGreen, 600: "#357A1E" },
         background: "rgb(var(--color-canvas) / <alpha-value>)",
         foreground: "rgb(var(--color-ink) / <alpha-value>)",
         ink: "rgb(var(--color-ink) / <alpha-value>)",
@@ -35,21 +45,21 @@ module.exports = {
       boxShadow: {
         soft: "0 10px 30px -20px rgba(15, 23, 42, 0.35)",
         large: "0 30px 60px -30px rgba(15, 23, 42, 0.45)",
-        glow: "0 20px 40px -25px rgba(47, 95, 227, 0.55)",
+        glow: "0 20px 40px -25px rgba(35, 61, 255, 0.55)",
         elegant: "0 22px 50px -30px rgba(2, 6, 23, 0.4)",
         floating: "0 35px 70px -35px rgba(2, 6, 23, 0.5)",
         intense: "0 40px 80px -30px rgba(2, 6, 23, 0.6)",
       },
       backgroundImage: {
         "gradient-hero":
-          "radial-gradient(circle at 20% 20%, rgba(47, 95, 227, 0.2), transparent 55%), radial-gradient(circle at 80% 10%, rgba(245, 158, 11, 0.14), transparent 45%), linear-gradient(120deg, rgba(246, 248, 252, 1) 0%, rgba(237, 242, 251, 1) 50%, rgba(246, 248, 252, 1) 100%)",
+          "radial-gradient(circle at 20% 20%, rgba(35, 61, 255, 0.2), transparent 55%), radial-gradient(circle at 80% 10%, rgba(245, 158, 11, 0.14), transparent 45%), linear-gradient(120deg, rgba(246, 248, 252, 1) 0%, rgba(237, 242, 251, 1) 50%, rgba(246, 248, 252, 1) 100%)",
         "gradient-primary":
-          "linear-gradient(120deg, rgba(47, 95, 227, 1) 0%, rgba(76, 124, 255, 1) 100%)",
+          "linear-gradient(120deg, rgba(35, 61, 255, 1) 0%, rgba(79, 99, 255, 1) 100%)",
         "gradient-accent":
           "linear-gradient(120deg, rgba(245, 158, 11, 1) 0%, rgba(251, 146, 60, 1) 100%)",
         /* Premium hero background tuned to the portal blue identity */
         "gradient-hero-premium":
-          "radial-gradient(ellipse at 30% 0%, rgba(47, 95, 227, 0.24), transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(245, 158, 11, 0.11), transparent 50%), linear-gradient(165deg, rgba(246, 248, 252, 1) 0%, rgba(239, 243, 251, 1) 50%, rgba(246, 248, 252, 1) 100%)",
+          "radial-gradient(ellipse at 30% 0%, rgba(35, 61, 255, 0.24), transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(245, 158, 11, 0.11), transparent 50%), linear-gradient(165deg, rgba(246, 248, 252, 1) 0%, rgba(239, 243, 251, 1) 50%, rgba(246, 248, 252, 1) 100%)",
       },
       keyframes: {
         "fade-up": {

@@ -153,9 +153,9 @@ export function createLoomIntro(section: HTMLElement) {
   const canvas = section.querySelector("canvas");
   const texture = section.querySelector<HTMLImageElement>("[data-loom-texture]");
   const logo = section.querySelector<HTMLImageElement>("[data-loom-logo]");
+  const cones = section.querySelector<HTMLImageElement>("[data-loom-cones]");
   const ctx = canvas?.getContext("2d");
-  if (!canvas || !ctx || !texture || !logo) return;
-  const cones = paintCones();
+  if (!canvas || !ctx || !texture || !logo || !cones) return;
   let cloth = clothSurface(texture, logo);
   let sources = 0;
   let width = 0, height = 0, ratio = 1;
@@ -170,10 +170,11 @@ export function createLoomIntro(section: HTMLElement) {
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
       last = -1;
+      ctx.imageSmoothingQuality = "high";
       return height;
     },
     paint(frame: ReturnType<typeof loomIntroFrame>) {
-      const loaded = Number(!!texture.naturalWidth) + 2 * Number(!!logo.naturalWidth);
+      const loaded = Number(!!texture.naturalWidth) + 2 * Number(!!logo.naturalWidth) + 4 * Number(!!cones.naturalWidth);
       if (loaded !== sources) {
         cloth = clothSurface(texture, logo);
         sources = loaded;
@@ -202,8 +203,10 @@ export function createLoomIntro(section: HTMLElement) {
         ctx.restore();
       }
       const winding = frame.feed * 20 + frame.weave * 34;
-      cones(ctx, winding);
-      paintFeed(ctx, frame.feed, winding, panel.x, panel.width);
+      if (cones.naturalWidth) {
+        paintCones(ctx, cones);
+        paintFeed(ctx, cones, frame.feed, winding, panel.x, panel.width);
+      }
       ctx.restore();
 
       if (frame.weave === 1) {

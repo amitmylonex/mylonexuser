@@ -2,7 +2,7 @@
 .rfq-submission-dialog::backdrop { background: #111c3866; }
 .rfq-submission-dialog h2 { font-size: 1.4rem; font-weight: 700; margin: 0 0 12px; }
 .rfq-submission-dialog p { margin: 12px 0; }
-.rfq-success-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e9f8ed; color: #15803d; font-size: 24px; margin-bottom: 16px; }
+.rfq-success-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #EAF8E5; color: #357A1E; font-size: 24px; margin-bottom: 16px; }
 .rfq-saved-references { max-height: min(230px, 30dvh); overflow-y: auto; list-style: none; padding: 12px 16px; border: 1px solid #dce1ed; border-radius: 10px; background: #f8faff; margin: 16px 0; }
 .rfq-saved-references li { padding: 5px 0; font-weight: 600; overflow-wrap: anywhere; }
 .rfq-submission-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }

@@ -19,7 +19,7 @@
 .landing-root .production-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .landing-root .production-film-toggle { position: absolute; left: 24px; bottom: 60px; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 20px; border: 1px solid #d9e7fb88; border-radius: 999px; background: #102744e6; color: #f5f8ff; font-size: .8125rem; box-shadow: 0 8px 20px #06152d33; }
 .landing-root .production-film-toggle.is-playing { opacity: .8; }
-.landing-root .production-film-toggle:hover, .landing-root .production-film-toggle:focus-visible { opacity: 1; background: #1738a7; }
+.landing-root .production-film-toggle:hover, .landing-root .production-film-toggle:focus-visible { opacity: 1; background: #233DFF; }
 .landing-root .production-film figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-top: 16px; color: var(--landing-text-muted); font-size: .6875rem; line-height: 1.75; }
 .landing-root .production-film figcaption a { text-decoration: underline; text-underline-offset: 3px; }
 .landing-root .production-film figcaption a:hover { color: var(--landing-accent); }

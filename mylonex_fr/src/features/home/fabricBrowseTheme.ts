@@ -23,8 +23,8 @@ export const LISTING_TYPES: Array<{ key: ListingTypeKey; label: string }> = [
 ];
 
 export const listingBadgeClasses: Record<string, string> = {
-    ready_stock: "bg-[#dff8ed] text-[#047857]",
-    running_production: "bg-[#e6eeff] text-[#2f5fe3]",
+    ready_stock: "bg-[#EAF8E5] text-[#357A1E]",
+    running_production: "bg-[#e6eeff] text-[#233DFF]",
     made_to_order: "bg-[#ffedd5] text-[#c2410c]",
 };
 

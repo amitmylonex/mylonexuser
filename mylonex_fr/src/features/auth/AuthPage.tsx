@@ -57,7 +57,7 @@ export default function AuthPage({ signupPage, initialError }: { signupPage: boo
           ) : (
             <>
               <h1>{signupPage ? 'Create your buyer account' : 'Sign in to MyloNex'}</h1>
-              <p>{signupPage ? 'Join the MyloNex textile marketplace.' : 'Access your MyloNex account.'}</p>
+              <p>{signupPage ? 'Join MyloNex to start sourcing fabric.' : 'Access your MyloNex account.'}</p>
               <form method="post" onSubmit={submit}>
                 <fieldset disabled={busy}>
                   {signupPage && <div className="grid gap-4 sm:grid-cols-2">

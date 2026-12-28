@@ -129,7 +129,7 @@ export default function LocationFields({
                         />
                         <button
                             type="button"
-                            className="mt-2 text-xs font-semibold text-[#2f5fe3] hover:text-[#244dcb]"
+                            className="mt-2 text-xs font-semibold text-[#233DFF] hover:text-[#1A2FD6]"
                             onClick={() => {
                                 setUserCustomState(true);
                                 setUserCustomCity(true);
@@ -153,13 +153,13 @@ export default function LocationFields({
                                 }
                             }}
                             placeholder="Type state"
-                            className="w-full rounded-xl border border-[#d0d5dd] bg-white px-3.5 py-3 text-sm text-[#1f2937] focus:border-[#2f5fe3] focus:outline-none focus:ring-2 focus:ring-[#dce6ff]"
+                            className="w-full rounded-xl border border-[#d0d5dd] bg-white px-3.5 py-3 text-sm text-[#1f2937] focus:border-[#233DFF] focus:outline-none focus:ring-2 focus:ring-[#dce6ff]"
                             required
                         />
                         {isIndia && (
                             <button
                                 type="button"
-                                className="mt-2 text-xs font-semibold text-[#2f5fe3] hover:text-[#244dcb]"
+                                className="mt-2 text-xs font-semibold text-[#233DFF] hover:text-[#1A2FD6]"
                                 onClick={() => {
                                     setUserCustomState(false);
                                     setUserCustomCity(false);
@@ -199,7 +199,7 @@ export default function LocationFields({
                         <button
                             type="button"
                             disabled={!hasState}
-                            className="mt-2 text-xs font-semibold text-[#2f5fe3] hover:text-[#244dcb] disabled:cursor-not-allowed disabled:text-[#98a2b3]"
+                            className="mt-2 text-xs font-semibold text-[#233DFF] hover:text-[#1A2FD6] disabled:cursor-not-allowed disabled:text-[#98a2b3]"
                             onClick={() => {
                                 if (!hasState) return;
                                 setUserCustomCity(true);
@@ -217,14 +217,14 @@ export default function LocationFields({
                             onChange={(event) => onCityChange(event.target.value)}
                             placeholder={!hasState ? "Select state first" : "Type city"}
                             disabled={!hasState}
-                            className="w-full rounded-xl border border-[#d0d5dd] bg-white px-3.5 py-3 text-sm text-[#1f2937] focus:border-[#2f5fe3] focus:outline-none focus:ring-2 focus:ring-[#dce6ff] disabled:cursor-not-allowed disabled:bg-[#f9fafb] disabled:text-[#98a2b3]"
+                            className="w-full rounded-xl border border-[#d0d5dd] bg-white px-3.5 py-3 text-sm text-[#1f2937] focus:border-[#233DFF] focus:outline-none focus:ring-2 focus:ring-[#dce6ff] disabled:cursor-not-allowed disabled:bg-[#f9fafb] disabled:text-[#98a2b3]"
                             required
                         />
                         {isIndia && stateMode === "select" && (
                             <button
                                 type="button"
                                 disabled={!hasState}
-                                className="mt-2 text-xs font-semibold text-[#2f5fe3] hover:text-[#244dcb] disabled:cursor-not-allowed disabled:text-[#98a2b3]"
+                                className="mt-2 text-xs font-semibold text-[#233DFF] hover:text-[#1A2FD6] disabled:cursor-not-allowed disabled:text-[#98a2b3]"
                                 onClick={() => {
                                     if (!hasState) return;
                                     setUserCustomCity(false);

@@ -31,7 +31,7 @@
   position: relative;
   padding: 9px 12px;
   border-radius: 7px;
-  background: #2145a5 var(--journey-fabric) left var(--journey-slice, top) / 104% 300%;
+  background: #233DFF var(--journey-fabric) left var(--journey-slice, top) / 104% 300%;
 }
 .landing-root .journey-stages > li:nth-child(2) { --journey-slice: center; }
 .landing-root .journey-stages > li:nth-child(3) { --journey-slice: bottom; }

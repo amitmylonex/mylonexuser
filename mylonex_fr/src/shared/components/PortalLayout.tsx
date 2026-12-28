@@ -6,7 +6,7 @@ import { paths } from '../../routes'
 import ProfileMenu from '../../features/profile/components/ProfileMenu'
 
 const navigation = {
-  BUYER: [['Fabrics', '/buyer/fabrics'], ['Inquiries', '/buyer/inquiries'], ['AI Chat', '/buyer/chat']],
+  BUYER: [['Fabrics', '/buyer/fabrics'], ['Inquiries', '/buyer/inquiries'] /* AI chat is hidden until launch: , ['AI Chat', '/buyer/chat'] */],
   SUPPLIER: [['Inquiries', '/supplier/inquiries'], ['Catalog', '/supplier/catalog'], ['Orders', '/supplier/orders'], ['Account', '/supplier/profile']],
 }
 

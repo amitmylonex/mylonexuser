@@ -8,8 +8,8 @@
 .landing-root .hero-description { max-width: 46ch; font-size: clamp(1rem, 1.3vw, 1.125rem); line-height: 1.8; color: var(--landing-text-muted); }
 .landing-root .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .landing-root .hero-primary-action, .landing-root .hero-secondary-action { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 52px; padding: 14px 24px; border-radius: 8px; font-size: .875rem; font-weight: 650; transition: background-color 180ms, box-shadow 180ms; }
-.landing-root .hero-primary-action { background: var(--landing-accent); color: #f8faff; box-shadow: 0 6px 16px #1738a71a; }
-.landing-root .hero-primary-action:hover { background: #102d91; box-shadow: 0 8px 20px #1738a72b; }
+.landing-root .hero-primary-action { background: var(--landing-accent); color: #f8faff; box-shadow: 0 6px 16px #233DFF1a; }
+.landing-root .hero-primary-action:hover { background: #1A2FD6; box-shadow: 0 8px 20px #233DFF2b; }
 .landing-root .hero-secondary-action { border: 1px solid #becbdf; color: var(--landing-text-main); background: #f8faff; }
 .landing-root .hero-secondary-action:hover { background: #e4ecf8; }
 .landing-root .hero-footnote { margin-top: 20px; max-width: 40ch; color: var(--landing-text-muted); font-size: .75rem; line-height: 1.6; }

@@ -315,7 +315,7 @@ export default function RequiredFields({
           <span>m</span>
         </span>
         {line.quantityBound && (
-          <div style={{ marginTop: "4px", fontSize: "0.75rem", color: "#2563eb", fontWeight: 500 }}>
+          <div style={{ marginTop: "4px", fontSize: "0.75rem", color: "#233DFF", fontWeight: 500 }}>
             {line.quantityBound.label}: {line.quantityBound.value.toLocaleString()} m
           </div>
         )}

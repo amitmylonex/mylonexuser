@@ -115,7 +115,7 @@ export default function BrowseReadyStockSection() {
 
               <Link
                 href="/buyer/fabrics"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-[#193cb8] transition-colors"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-[#1A2FD6] transition-colors"
               >
                 <span>Explore Catalog</span>
                 <svg

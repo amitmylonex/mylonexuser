@@ -209,7 +209,7 @@ export default function LineExtras({
             />
             {((line.targetPriceBasis === "unspecified" || line.targetPriceCurrencyUnresolved || (line.targetPriceCurrency && line.targetPriceCurrency !== "INR")) && (line.targetPriceAmount || d.targetPriceMax)) && (
               <div style={{ marginTop: "6px", display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
-                <span style={{ fontSize: "0.75rem", color: "#2563eb", fontWeight: 500 }}>
+                <span style={{ fontSize: "0.75rem", color: "#233DFF", fontWeight: 500 }}>
                   {line.targetPriceQualifier || (line.targetPriceCurrencyUnresolved ? "Confirm currency" : "Confirm price basis")}
                 </span>
                 {line.targetPriceBasis === "unspecified" && (

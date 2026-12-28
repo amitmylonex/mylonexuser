@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 export function PortalBanner({ label, title, description, action }: {
   label: string; title: string; description: string; action?: ReactNode
 }) {
-  return <section className="rounded-3xl border border-[#dfe3eb] bg-[radial-gradient(circle_at_top_right,rgba(96,165,250,0.2),transparent_35%),linear-gradient(145deg,#ffffff_0%,#f8fafc_100%)] px-6 py-8 sm:px-8">
+  return <section className="rounded-3xl border border-[#dfe3eb] bg-[radial-gradient(circle_at_top_right,rgba(35,61,255,0.2),transparent_35%),linear-gradient(145deg,#ffffff_0%,#f8fafc_100%)] px-6 py-8 sm:px-8">
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{label}</p>
@@ -15,7 +15,7 @@ export function PortalBanner({ label, title, description, action }: {
   </section>
 }
 
-const colors = { ink: 'text-[#1f2937]', success: 'text-[#059669]', warning: 'text-[#b54708]', primary: 'text-primary' }
+const colors = { ink: 'text-[#1f2937]', success: 'text-[#357A1E]', warning: 'text-[#b54708]', primary: 'text-primary' }
 
 export function PortalStat({ label, value, tone = 'ink' }: { label: string; value: number; tone?: keyof typeof colors }) {
   return <div className="rounded-2xl border border-[#dfe3eb] bg-white p-5">
@@ -36,7 +36,7 @@ export function PortalEmpty({ title, description, action }: { title: string; des
 }
 
 const badgeColors = {
-  blue: 'bg-[#eef2ff] text-primary', green: 'bg-[#ecfdf3] text-[#047857]',
+  blue: 'bg-[#eef2ff] text-primary', green: 'bg-[#F1FBEE] text-[#357A1E]',
   amber: 'bg-[#fff7e8] text-[#b54708]', slate: 'bg-[#f2f4f7] text-[#475467]', red: 'bg-[#fef2f2] text-[#b42318]',
 }
 

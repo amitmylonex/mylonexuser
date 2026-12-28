@@ -9,12 +9,12 @@
   --color-ink: 15 23 42;
   --color-canvas: 246 248 252;
   --color-surface: 255 255 255;
-  --color-primary: 47 95 227;
-  --color-brand-deep: 23 56 167;
+  --color-primary: 35 61 255;
+  --color-brand-deep: 35 61 255;
   --color-secondary: 30 41 59;
   --color-accent: 245 158 11;
   --color-muted: 100 116 139;
-  --color-success: 22 163 74;
+  --color-success: 122 216 89;
   --color-destructive: 220 38 38;
   --color-warning: 234 179 8;
   --color-glass: 255 255 255;
@@ -70,7 +70,7 @@
   }
 
   ::selection {
-    background: rgba(47, 95, 227, 0.2);
+    background: rgba(35, 61, 255, 0.2);
     color: rgb(var(--color-ink));
   }
 

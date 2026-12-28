@@ -107,7 +107,7 @@ export default function CustomSelect({
                 aria-expanded={open}
                 aria-controls={listboxId}
                 aria-required={required || undefined}
-                className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-[#d0d5dd] bg-white px-3.5 py-3 text-left text-base text-[#1f2937] shadow-sm transition hover:border-[#bfd0ff] focus:border-[#2f5fe3] focus:outline-none focus:ring-2 focus:ring-[#dce6ff] disabled:cursor-not-allowed disabled:bg-[#f9fafb] disabled:text-[#98a2b3]"
+                className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-[#d0d5dd] bg-white px-3.5 py-3 text-left text-base text-[#1f2937] shadow-sm transition hover:border-[#bfd0ff] focus:border-[#233DFF] focus:outline-none focus:ring-2 focus:ring-[#dce6ff] disabled:cursor-not-allowed disabled:bg-[#f9fafb] disabled:text-[#98a2b3]"
                 onClick={() => {
                     if (!disabled) {
                         setOpen((prev) => !prev);
@@ -147,7 +147,7 @@ export default function CustomSelect({
                                     triggerRef.current?.focus();
                                 }
                             }}
-                            className="mb-2 w-full rounded-lg border border-[#d0d5dd] px-3 py-2 text-sm text-[#1f2937] focus:border-[#2f5fe3] focus:outline-none focus:ring-2 focus:ring-[#dce6ff]"
+                            className="mb-2 w-full rounded-lg border border-[#d0d5dd] px-3 py-2 text-sm text-[#1f2937] focus:border-[#233DFF] focus:outline-none focus:ring-2 focus:ring-[#dce6ff]"
                         />
                     )}
 
@@ -166,7 +166,7 @@ export default function CustomSelect({
                                         aria-selected={active}
                                         className={`min-h-11 w-full rounded-lg px-3 py-2 text-left transition ${
                                             active
-                                                ? "bg-[#eef2ff] text-[#2f5fe3]"
+                                                ? "bg-[#eef2ff] text-[#233DFF]"
                                                 : "text-[#475467] hover:bg-[#f8faff] hover:text-[#1f2937]"
                                         }`}
                                         onClick={() => {

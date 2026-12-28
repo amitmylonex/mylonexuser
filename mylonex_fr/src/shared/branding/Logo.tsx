@@ -1,5 +1,6 @@
 import Link from "../components/SiteLink";
 import LogoMark from "./LogoMark";
+import Wordmark from "./Wordmark";
 
 type LogoProps = {
     href?: string;
@@ -17,12 +18,7 @@ export default function Logo({ href = "/", compact = false }: LogoProps) {
             <LogoMark size={imgSize} alt={compact ? "MyloNex" : ""} />
             {!compact && (
                 <div className="leading-tight">
-                    <div className="font-heading text-lg font-bold tracking-tight text-ink">
-                        MyloNex
-                    </div>
-                    <div className="text-[0.65rem] font-medium tracking-wide text-ink/50">
-                        Textile Marketplace
-                    </div>
+                    <div className="font-heading text-lg font-bold tracking-tight text-ink"><Wordmark /></div>
                 </div>
             )}
         </div>

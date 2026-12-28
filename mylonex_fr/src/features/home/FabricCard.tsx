@@ -33,7 +33,7 @@ export default function FabricCard({ item }: { item: FabricCardItem }) {
     return (
         <Link
             href={`/buyer/fabrics/${item.id}`}
-            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#dfe3eb] bg-white transition hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-26px_rgba(37,99,235,0.8)]"
+            className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#dfe3eb] bg-white transition hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-26px_rgba(35,61,255,0.8)]"
         >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f1f5f9]">
                 {item.imageUrls?.[0] ? (
@@ -48,7 +48,7 @@ export default function FabricCard({ item }: { item: FabricCardItem }) {
                     <div className="flex h-full items-center justify-center text-sm text-[#667085]">No image</div>
                 )}
 
-                <div className="absolute right-3 top-3 rounded-md bg-white/95 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2f5fe3]">
+                <div className="absolute right-3 top-3 rounded-md bg-white/95 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#233DFF]">
                     {item.fabricType || "Fabric"}
                 </div>
             </div>
@@ -62,7 +62,7 @@ export default function FabricCard({ item }: { item: FabricCardItem }) {
                 </div>
 
                 <div>
-                    <h3 className="line-clamp-1 text-[1.3rem] font-semibold text-[#1f2937] group-hover:text-[#244dcb]">
+                    <h3 className="line-clamp-1 text-[1.3rem] font-semibold text-[#1f2937] group-hover:text-[#1A2FD6]">
                         {item.mylonexCode || item.fabricName}
                     </h3>
                     <p className="line-clamp-1 text-sm text-[#667085]">
@@ -85,7 +85,7 @@ export default function FabricCard({ item }: { item: FabricCardItem }) {
                         </p>
                         <p className="mt-0.5 text-xs text-[#667085]">{item.city || item.supplier?.city || "Location unavailable"}</p>
                     </div>
-                    <span className="text-sm font-semibold text-[#2f5fe3]">View</span>
+                    <span className="text-sm font-semibold text-[#233DFF]">View</span>
                 </div>
 
 

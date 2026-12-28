@@ -54,7 +54,7 @@ export function paintCloth(
     ctx.restore();
   }
 
-  ctx.strokeStyle = "#a5dc9f70";
+  ctx.strokeStyle = "#A9E59470";
   ctx.lineWidth = .7;
   ctx.setLineDash([2, 3]);
   for (const [edge, v] of [[3, from], [height - 3, to]]) {

@@ -8,6 +8,9 @@ import { Icon } from "./Fields";
 import SheetImport from "./SheetImport";
 import styles from "./styles";
 
+// Excel upload is hidden for now. Add "sheet" back here to show its tab again.
+const importMethods: ("text" | "sheet")[] = ["text" /* , "sheet" */];
+
 export default function ImportDialog({
   tab: initialTab,
   capacity,
@@ -84,14 +87,14 @@ export default function ImportDialog({
       <div className={styles.dialogHeader}>
         <div>
           <h2 id="rfq-import-title">Add many lines at once</h2>
-          <p>Paste your fabric list, or upload the Mylonex Excel template.</p>
+          <p>{importMethods.includes("sheet") ? "Paste your fabric list, or upload the Mylonex Excel template." : "Paste your fabric list."}</p>
         </div>
         <button type="button" className={styles.iconButton} aria-label="Close import dialog" disabled={busy} onClick={onClose}>
           <Icon name="close" />
         </button>
       </div>
-      <div role="tablist" aria-label="Import method" className={styles.tabs}>
-        {(["text", "sheet"] as const).map((value) => (
+      {importMethods.length > 1 && <div role="tablist" aria-label="Import method" className={styles.tabs}>
+        {importMethods.map((value) => (
           <button
             key={value}
             id={`import-tab-${value}`}
@@ -120,7 +123,7 @@ export default function ImportDialog({
             {value === "text" ? "Paste text" : "Excel sheet"}
           </button>
         ))}
-      </div>
+      </div>}
       <div className={styles.dialogBody} id="import-panel" role="tabpanel" aria-labelledby={`import-tab-${tab}`}>
         {error && (
           <p role="alert" className={styles.error}>

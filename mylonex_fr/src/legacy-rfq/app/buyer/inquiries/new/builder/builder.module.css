@@ -1,5 +1,5 @@
 .builder {
-  --rfq-blue: #3036ff;
+  --rfq-blue: #233DFF;
   --rfq-ink: #111c38;
   --rfq-muted: #596780;
   --rfq-border: #dce1ed;
@@ -26,7 +26,7 @@
 }
 .builder :is(button, input, select, textarea, summary):focus-visible,
 .returnButton:focus-visible {
-  outline: 2px solid var(--rfq-blue, #3036ff);
+  outline: 2px solid var(--rfq-blue, #233DFF);
   outline-offset: 3px;
 }
 .builder :is(input:not([type="checkbox"]):not([type="file"]), select, textarea) {
@@ -127,7 +127,7 @@
   color: #fff;
 }
 .primary:hover:not(:disabled) {
-  background: #2026d5;
+  background: #1A2FD6;
 }
 .secondary,
 .iconButton,

@@ -12,7 +12,8 @@ import FabricDiscovery from "./FabricDiscovery";
 // import AISourcingExperience from "./AISourcingExperience";
 import MaterialIdentity from "./MaterialIdentity";
 import ProductionInfrastructure from "./ProductionInfrastructure";
-import FeaturedFabrics from "./FeaturedFabrics";
+// Hidden "Featured Fabrics" section: uncomment this import and its tag below to show it again.
+// import FeaturedFabrics from "./FeaturedFabrics";
 import Footer from "../../shared/branding/Footer";
 import { useEffect, useState } from "react";
 import { request } from "../../shared/api";
@@ -65,7 +66,7 @@ export default function LandingPage() {
 
         <ProductionInfrastructure />
         
-        <FeaturedFabrics items={fabrics} />
+        {/* <FeaturedFabrics items={fabrics} /> */}
       </main>
       
       <Footer />

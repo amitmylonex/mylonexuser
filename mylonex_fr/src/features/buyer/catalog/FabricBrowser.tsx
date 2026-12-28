@@ -26,7 +26,7 @@ export default function FabricBrowser() {
   }, [])
   const clear = () => change({ mode: state.mode, type: 'all', page: 1 })
   return <div className="space-y-7">
-    <section className="rounded-3xl border border-[#dfe3eb] bg-[radial-gradient(circle_at_top_right,rgba(96,165,250,0.18),transparent_35%),linear-gradient(145deg,#ffffff_0%,#f8fafc_100%)] px-6 py-8 sm:px-8">
+    <section className="rounded-3xl border border-[#dfe3eb] bg-[radial-gradient(circle_at_top_right,rgba(35,61,255,0.18),transparent_35%),linear-gradient(145deg,#ffffff_0%,#f8fafc_100%)] px-6 py-8 sm:px-8">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Curated selections</p>
       <h1 className="mt-3 break-words text-[2.25rem] font-semibold tracking-tight text-[#111827]">{title}</h1>
       <p className="mt-3 max-w-2xl text-base text-[#4b5565]">{collectionMode ? 'Curated sets of fabrics grouped by seasonal demand and application.' : 'Explore individual fabrics and request a production quote.'}</p>
