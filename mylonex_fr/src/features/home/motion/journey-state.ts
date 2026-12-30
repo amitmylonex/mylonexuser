@@ -13,7 +13,7 @@ function ease(value: number, start: number, end: number) {
   return t * t * (3 - 2 * t);
 }
 
-const arrivals = [[.55, .63], [.71, .79], [.86, .94]] as const;
+const arrivals = [[.39, .46], [.6, .67], [.81, .88]] as const;
 
 export function journeyFrame(value: number) {
   const progress = clampProgress(value);
@@ -23,15 +23,15 @@ export function journeyFrame(value: number) {
   }));
   return {
     progress,
-    warp: ramp(progress, 0, .16),
-    weft: ramp(progress, .02, .16),
-    weave: ramp(progress, .115, .265),
-    threads: 1 - .91 * ease(progress, .275, .35),
-    cloth: ease(progress, .275, .335),
-    ripple: ease(progress, .29, .37),
-    phase: (progress - .29) * 52,
-    drop: ease(progress, .385, .445),
-    split: ease(progress, .46, .505),
+    warp: ramp(progress, 0, .12),
+    weft: ramp(progress, .015, .12),
+    weave: ramp(progress, .085, .195),
+    threads: 1 - ease(progress, .2, .255),
+    cloth: ease(progress, .2, .245),
+    ripple: ease(progress, .21, .27),
+    phase: (progress - .21) * 52,
+    drop: ease(progress, .28, .325),
+    split: ease(progress, .335, .37),
     pieces,
     stage: pieces.reduce((active, piece, index) => piece.reveal >= .98 ? index : active, -1),
   };

@@ -44,15 +44,15 @@ export function stickyProgress(scrollY: number, top: number, height: number, vie
 export function loomIntroFrame(value: number) {
   const progress = clampProgress(value);
   const phase = (from: number, to: number) => clampProgress((progress - from) / (to - from));
-  const handoff = phase(.9, 1);
   return {
     progress,
-    machine: phase(.035, .19),
-    feed: phase(.045, .31),
-    weave: phase(.31, .76),
-    release: phase(.78, .88),
-    approach: phase(.8, .96) ** 1.65,
-    handoff,
-    cue: 1 - phase(.025, .15),
+    machine: phase(.03, .17),
+    feed: phase(.04, .28),
+    weave: phase(.28, .66),
+    release: phase(.67, .75),
+    approach: phase(.69, .83) ** 1.5,
+    // The finished cloth fills the screen, then is drawn aside like a curtain.
+    handoff: phase(.84, 1),
+    cue: 1 - phase(.02, .13),
   };
 }

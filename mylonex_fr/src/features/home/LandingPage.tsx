@@ -5,6 +5,7 @@ import "./styles/loom-intro.css";
 import LandingScrollCoordinator from "./motion/LandingScrollCoordinator";
 import Header from "../../shared/branding/Header";
 import LoomIntro from "./LoomIntro";
+import PageThread from "./PageThread";
 import LandingHero from "./LandingHero";
 import TextileJourney from "./TextileJourney";
 import FabricDiscovery from "./FabricDiscovery";
@@ -67,6 +68,7 @@ export default function LandingPage() {
         <ProductionInfrastructure />
         
         {/* <FeaturedFabrics items={fabrics} /> */}
+        <PageThread />
       </main>
       
       <Footer />

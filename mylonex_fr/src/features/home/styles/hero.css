@@ -44,3 +44,10 @@
 @media (prefers-reduced-motion: reduce) {
   .landing-root .hero-fabric-photo { transform: none !important; transition: none; }
 }
+/* Layered depth: nearer layers follow the pointer further. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .landing-root .hero-fabric-scene > .fabric-ribbon-hero { translate: calc(var(--depth-x, 0) * 16px) calc(var(--depth-y, 0) * 12px); transition: translate 600ms cubic-bezier(.22, 1, .36, 1), opacity 160ms ease-out; }
+  .landing-root .hero-fabric-mat { translate: calc(var(--depth-x, 0) * -7px) calc(var(--depth-y, 0) * -5px); transition: translate 600ms cubic-bezier(.22, 1, .36, 1); }
+  .landing-root .hero-fabric-photo img { scale: 1.06; translate: calc(var(--depth-x, 0) * -9px) calc(var(--depth-y, 0) * -7px); transition: translate 600ms cubic-bezier(.22, 1, .36, 1); }
+  .landing-root .hero-fabric-detail { translate: calc(var(--depth-x, 0) * -18px) calc(var(--depth-y, 0) * -13px); transition: translate 600ms cubic-bezier(.22, 1, .36, 1); }
+}

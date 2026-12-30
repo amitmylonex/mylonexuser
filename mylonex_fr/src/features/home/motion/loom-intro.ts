@@ -1,7 +1,7 @@
 import { clampProgress, loomIntroFrame } from "./scroll-state";
-import { metal, paintCones, clothSurface } from "./loom-materials";
-
-import { guideY, paintFeed, warpTop } from "./loom-feed";
+import { clothSurface, paintCones } from "./loom-materials";
+import { paintCurtain, paintWovenCloth } from "./loom-cloth";
+import { paintFeed, warpTop } from "./loom-feed";
 
 const panel = { x: 108, y: 137, width: 464, height: 314 };
 const pickCount = 36;
@@ -14,56 +14,25 @@ function stroke(ctx: CanvasRenderingContext2D, x: number, y: number, toX: number
   ctx.stroke();
 }
 
-function paintMachine(ctx: CanvasRenderingContext2D, opacity: number) {
-  ctx.save();
-  ctx.globalAlpha = opacity;
-  ctx.shadowColor = "#35476330";
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 6;
-  metal(ctx, 72, 55, 24, 431, true);
-  metal(ctx, 584, 55, 24, 431, true);
-  metal(ctx, 61, 60, 558, 23);
-  metal(ctx, 66, 448, 548, 23);
-  ctx.shadowColor = "transparent";
-  metal(ctx, 64, guideY - 3, 552, 6);
-  for (const x of [84, 596]) {
-    for (const y of [72, 459]) {
-      ctx.fillStyle = "#576880";
-      ctx.beginPath();
-      ctx.arc(x, y, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#dce5f0";
-      stroke(ctx, x - 2, y + 2, x + 2, y - 2);
-    }
-  }
-  ctx.restore();
+/*
+ * Rendered 3D parts (public/images/landing/loom-parts.webp). `from` is the area in image pixels,
+ * `size` is its size in this drawing's units.
+ */
+const parts = {
+  frame: { from: [0, 0, 1700, 1475], size: [680, 590] },
+  heddles: { from: [0, 1475, 1250, 65], size: [500, 26] },
+  reed: { from: [0, 1540, 1250, 65], size: [500, 26] },
+  shuttle: { from: [1270, 1475, 400, 130], size: [80, 26] },
+} as const;
+
+function paintPart(ctx: CanvasRenderingContext2D, image: HTMLImageElement, name: keyof typeof parts, x: number, y: number) {
+  const { from, size } = parts[name];
+  if (image.naturalWidth) ctx.drawImage(image, from[0], from[1], from[2], from[3], x, y, size[0], size[1]);
 }
 
-function paintShuttle(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  ctx.save();
-  ctx.translate(x, y);
-  const wood = ctx.createLinearGradient(0, -8, 0, 8);
-  wood.addColorStop(0, "#e7c89e");
-  wood.addColorStop(.55, "#b78756");
-  wood.addColorStop(1, "#785333");
-  ctx.fillStyle = wood;
-  ctx.beginPath();
-  ctx.moveTo(-31, 0);
-  ctx.quadraticCurveTo(-21, -9, -13, -8);
-  ctx.lineTo(13, -8);
-  ctx.quadraticCurveTo(23, -8, 31, 0);
-  ctx.quadraticCurveTo(22, 7, 13, 7);
-  ctx.lineTo(-13, 7);
-  ctx.quadraticCurveTo(-24, 7, -31, 0);
-  ctx.fill();
-  ctx.fillStyle = "#604630";
-  ctx.fillRect(-10, -3, 20, 6);
-  ctx.fillStyle = "#ece6d5";
-  ctx.fillRect(-7, -2, 14, 4);
-  ctx.restore();
-}
-
-function paintWeave(ctx: CanvasRenderingContext2D, cloth: HTMLCanvasElement, weave: number, feed: number) {
+function paintWeave(
+  ctx: CanvasRenderingContext2D, loom: HTMLImageElement, cloth: HTMLCanvasElement, weave: number, feed: number, time: number,
+) {
   const { x, y, width, height } = panel;
   const picks = weave * pickCount;
   const row = Math.floor(picks);
@@ -101,30 +70,18 @@ function paintWeave(ctx: CanvasRenderingContext2D, cloth: HTMLCanvasElement, wea
   ctx.restore();
 
   if (weave > 0 && weave < 1) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x, y, width, pickY - y + rowHeight * clampProgress((phase - .72) / .28));
-    ctx.clip();
-    ctx.drawImage(cloth, x, y, width, height);
-    ctx.restore();
+    const woven = pickY - y + rowHeight * clampProgress((phase - .72) / .28);
+    const press = Math.sin(Math.PI * traverse);
+    paintWovenCloth(ctx, cloth, panel, woven, shuttleX, press, time);
   }
 
-  metal(ctx, 96, 91, 488, 5);
-  metal(ctx, 96, 105, 488, 5);
-  {
-    const reedY = Math.min(448, y + height * weave + 18 - beat * 13);
-    ctx.strokeStyle = "#65748a98";
-    ctx.lineWidth = .8;
-    stroke(ctx, 90, 113, 99, reedY + 4);
-    stroke(ctx, 590, 113, 581, reedY + 4);
-    metal(ctx, 96, reedY, 488, 10);
-    ctx.beginPath();
-    for (let dent = 102; dent < 582; dent += 4) {
-      ctx.moveTo(dent, reedY + 2);
-      ctx.lineTo(dent, reedY + 8);
-    }
-    ctx.stroke();
-  }
+  paintPart(ctx, loom, "heddles", 90, 88.7);
+  const reedY = Math.min(446, y + height * weave + 18 - beat * 13);
+  ctx.strokeStyle = "#4d5a6e";
+  ctx.lineWidth = 1;
+  stroke(ctx, 97.5, 113, 97.5, reedY);
+  stroke(ctx, 582.5, 113, 582.5, reedY);
+  paintPart(ctx, loom, "reed", 90, reedY - 6);
   if (weave > 0 && weave < 1) {
     const y = weftY;
     const start = Math.min(shuttleX, leftward ? x + width : x);
@@ -145,7 +102,7 @@ function paintWeave(ctx: CanvasRenderingContext2D, cloth: HTMLCanvasElement, wea
       ctx.lineWidth = 1.55;
       stroke(ctx, crossing, y - 3, crossing, y + 2);
     }
-    paintShuttle(ctx, shuttleX, y);
+    paintPart(ctx, loom, "shuttle", shuttleX - 40, y - 13);
   }
 }
 
@@ -154,12 +111,79 @@ export function createLoomIntro(section: HTMLElement) {
   const texture = section.querySelector<HTMLImageElement>("[data-loom-texture]");
   const logo = section.querySelector<HTMLImageElement>("[data-loom-logo]");
   const cones = section.querySelector<HTMLImageElement>("[data-loom-cones]");
+  const loom = section.querySelector<HTMLImageElement>("[data-loom-parts]");
   const ctx = canvas?.getContext("2d");
-  if (!canvas || !ctx || !texture || !logo || !cones) return;
+  if (!canvas || !ctx || !texture || !logo || !cones || !loom) return;
   let cloth = clothSurface(texture, logo);
   let sources = 0;
   let width = 0, height = 0, ratio = 1;
   let last = -1;
+  let current: ReturnType<typeof loomIntroFrame> | undefined;
+  let ticking = 0;
+  let drawnAt = 0;
+
+  function draw(frame: ReturnType<typeof loomIntroFrame>, time: number) {
+    if (!ctx || !cones || !loom) return;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const scale = Math.min((width - 20) / 680, (height - 94) / 668, 1.24);
+    if (scale <= 0) return;
+    const left = (width - 680 * scale) / 2;
+    const bottomAligned = height - 55 - 664 * scale;
+    const centered = (height - 668 * scale) / 2;
+    const top = bottomAligned + (centered - bottomAligned) * frame.machine * .82;
+
+    if (frame.release < 1) {
+      ctx.save();
+      ctx.translate(left, top);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = 1 - frame.release;
+      if (frame.machine > 0) {
+        ctx.save();
+        ctx.globalAlpha *= frame.machine;
+        paintPart(ctx, loom, "frame", 0, 40);
+        paintWeave(ctx, loom, cloth, frame.weave, frame.feed, time);
+        ctx.restore();
+      }
+      const winding = frame.feed * 20 + frame.weave * 34;
+      if (cones.naturalWidth) {
+        paintCones(ctx, cones);
+        paintFeed(ctx, cones, frame.feed, winding, panel.x, panel.width);
+      }
+      ctx.restore();
+    }
+
+    if (frame.weave === 1) {
+      const zoom = 1 + (Math.max(width / panel.width, height / panel.height) * 1.14 / scale - 1) * frame.approach;
+      const w = panel.width * scale * zoom;
+      const h = panel.height * scale * zoom;
+      const center = top + (panel.y + panel.height / 2) * scale;
+      const y = center + (height / 2 - center) * frame.approach + Math.sin(frame.release * Math.PI) * 5 * scale;
+      const box = { x: (width - w) / 2, y: y - h / 2, width: w, height: h };
+      if (frame.release > 0 && frame.approach < 1) {
+        ctx.save();
+        ctx.shadowColor = "#25375440";
+        ctx.shadowBlur = 26 * frame.release * ratio;
+        ctx.shadowOffsetY = 14 * frame.release * ratio;
+        ctx.fillStyle = "#dfe4ec";
+        ctx.fillRect(box.x + 6, box.y + 6, w - 12, h - 12);
+        ctx.restore();
+      }
+      paintCurtain(ctx, cloth, box, .35 + frame.release * .65, frame.handoff, time);
+    }
+  }
+
+  // Once there is cloth it keeps breathing while the visitor pauses; nothing runs before or after that.
+  const alive = () => !!current && current.weave > 0 && current.progress < 1 && width > 0 && height > 0;
+  function tick(now: number) {
+    ticking = 0;
+    if (!current || !alive()) return;
+    if (now - drawnAt > 30) {
+      drawnAt = now;
+      draw(current, now / 1000);
+    }
+    ticking = requestAnimationFrame(tick);
+  }
 
   return {
     measure() {
@@ -174,56 +198,24 @@ export function createLoomIntro(section: HTMLElement) {
       return height;
     },
     paint(frame: ReturnType<typeof loomIntroFrame>) {
-      const loaded = Number(!!texture.naturalWidth) + 2 * Number(!!logo.naturalWidth) + 4 * Number(!!cones.naturalWidth);
+      const loaded = [texture, logo, cones, loom].reduce((bits, image, index) => bits + (image.naturalWidth ? 1 << index : 0), 0);
       if (loaded !== sources) {
         cloth = clothSurface(texture, logo);
         sources = loaded;
         last = -1;
       }
+      current = frame;
       if (last === frame.progress || !width || !height || frame.progress === 1) return;
       last = frame.progress;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      const scale = Math.min((width - 20) / 680, (height - 94) / 668, 1.24);
-      if (scale <= 0) return;
-      const left = (width - 680 * scale) / 2;
-      const bottomAligned = height - 55 - 664 * scale;
-      const centered = (height - 668 * scale) / 2;
-      const top = bottomAligned + (centered - bottomAligned) * frame.machine * .82;
-
-      ctx.save();
-      ctx.translate(left, top);
-      ctx.scale(scale, scale);
-      ctx.globalAlpha = 1 - frame.release;
-      if (frame.machine > 0) {
-        paintMachine(ctx, frame.machine * (1 - frame.release));
-        ctx.save();
-        ctx.globalAlpha *= frame.machine;
-        paintWeave(ctx, cloth, frame.weave, frame.feed);
-        ctx.restore();
-      }
-      const winding = frame.feed * 20 + frame.weave * 34;
-      if (cones.naturalWidth) {
-        paintCones(ctx, cones);
-        paintFeed(ctx, cones, frame.feed, winding, panel.x, panel.width);
-      }
-      ctx.restore();
-
-      if (frame.weave === 1) {
-        const zoom = 1 + (Math.max(width / panel.width, height / panel.height) * 1.14 / scale - 1) * frame.approach;
-        const w = panel.width * scale * zoom;
-        const h = panel.height * scale * zoom;
-        const center = top + (panel.y + panel.height / 2) * scale;
-        const y = center + (height / 2 - center) * frame.approach + Math.sin(frame.release * Math.PI) * 5 * scale;
-        ctx.save();
-        ctx.shadowColor = "#25375432";
-        ctx.shadowBlur = 18 * frame.release;
-        ctx.shadowOffsetY = 10 * frame.release;
-        ctx.translate(width / 2, y);
-        ctx.rotate(Math.sin(Math.PI * frame.release) * .011);
-        ctx.drawImage(cloth, -w / 2, -h / 2, w, h);
-        ctx.restore();
-      }
+      drawnAt = performance.now();
+      draw(frame, drawnAt / 1000);
+      if (!ticking && alive()) ticking = requestAnimationFrame(tick);
+    },
+    stop() {
+      cancelAnimationFrame(ticking);
+      ticking = 0;
+      current = undefined;
+      last = -1;
     },
   };
 }

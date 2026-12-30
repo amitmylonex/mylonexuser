@@ -50,24 +50,10 @@ export function paintTube(ctx: CanvasRenderingContext2D, image: HTMLImageElement
   ctx.restore();
 }
 
-export function metal(
-  ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, upright = false,
-) {
-  const light = ctx.createLinearGradient(x, y, upright ? x + w : x, upright ? y : y + h);
-  light.addColorStop(0, "#8c98aa");
-  light.addColorStop(.23, "#f4f7fc");
-  light.addColorStop(.53, "#bec8d7");
-  light.addColorStop(1, "#657187");
-  ctx.fillStyle = light;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, Math.min(w, h) / 3);
-  ctx.fill();
-}
-
 export function clothSurface(texture: HTMLImageElement, logo: HTMLImageElement) {
   const surface = document.createElement("canvas");
-  surface.width = 960;
-  surface.height = 650;
+  surface.width = 1440;
+  surface.height = 975;
   const ctx = surface.getContext("2d");
   if (!ctx) return surface;
   const { width, height } = surface;
@@ -78,7 +64,7 @@ export function clothSurface(texture: HTMLImageElement, logo: HTMLImageElement) 
     ctx.drawImage(texture, (texture.naturalWidth - crop) / 2, 0, crop, texture.naturalHeight, 0, 0, width, height);
   }
   if (logo.naturalWidth) {
-    const h = 472;
+    const h = 708;
     const w = h * logo.naturalWidth / logo.naturalHeight;
     ctx.drawImage(logo, (width - w) / 2, (height - h) / 2, w, h);
   }
@@ -99,12 +85,13 @@ export function clothSurface(texture: HTMLImageElement, logo: HTMLImageElement) 
     yarn.fillRect(1, 4, 1, 4);
     const pattern = ctx.createPattern(tile, "repeat");
     if (pattern) {
+      pattern.setTransform(new DOMMatrix().scale(1.5));
       ctx.fillStyle = pattern;
       ctx.fillRect(0, 0, width, height);
     }
   }
   ctx.fillStyle = "#667dab88";
-  ctx.fillRect(0, 0, 3, height);
-  ctx.fillRect(width - 3, 0, 3, height);
+  ctx.fillRect(0, 0, 4, height);
+  ctx.fillRect(width - 4, 0, 4, height);
   return surface;
 }

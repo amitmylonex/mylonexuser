@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "../../shared/components/SiteImage";
 
-const filmSource = "/images/landing/textile-production.mp4";
-const poster = "/images/landing/production-fabric.jpg";
+const filmSource = "/images/landing/mill-production.mp4";
+const poster = "/images/landing/mill-production.jpg";
 
 export default function ProductionFilm() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -66,7 +66,7 @@ export default function ProductionFilm() {
           <Image src={poster} alt="Textile production machinery" fill sizes="(max-width: 1023px) 90vw, 750px" className="object-cover" />
         ) : (
           <video ref={videoRef} src={filmSource} poster={poster} preload="none" controls muted loop playsInline
-            aria-label="Illustrative footage of an automated textile weaving machine"
+            aria-label="Illustrative footage of threads, looms and workers in a textile mill"
             onPlay={() => { userPaused.current = false; setPlaying(true); }}
             onPause={() => {
               if (!automaticPause.current) userPaused.current = true;
@@ -83,7 +83,7 @@ export default function ProductionFilm() {
       </div>
       <figcaption>
         <span>Textile production in motion · illustrative footage</span>
-        <a href="https://www.pexels.com/video/industrial-textile-factory-automated-weaving-32243781/" target="_blank" rel="noreferrer">Usman AbdulrasheedGambo / Pexels ↗</a>
+        <a href="https://www.pexels.com/@equalstock/" target="_blank" rel="noreferrer">EqualStock, Nova / Pexels ↗</a>
       </figcaption>
     </figure>
   );

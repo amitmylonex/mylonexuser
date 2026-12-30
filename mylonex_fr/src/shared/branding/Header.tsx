@@ -67,7 +67,7 @@ export default function Header({ user, onSignOut, isLanding = false }: HeaderPro
   const dashboardHref = user ? paths.dashboards[user.role] : paths.login;
 
   const headerClass = isLanding
-    ? "fixed top-0 w-full z-50 transition-all duration-300 bg-white/70 backdrop-blur-xl border-b border-[var(--landing-border)]"
+    ? "fixed top-0 w-full z-50 transition-all duration-300 bg-white backdrop-blur-xl border-b border-[var(--landing-border)]"
     : "sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-md transition-all";
 
   return (

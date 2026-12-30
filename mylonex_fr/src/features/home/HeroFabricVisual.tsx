@@ -2,13 +2,15 @@ import Image from "../../shared/components/SiteImage";
 const heroImage = "/images/landing/mylonex-blue-green-hero.webp";
 const fabricDetail = "/images/landing/mylonex-blue-woven-outer.webp";
 import { usePointerTilt } from "./motion/usePointerTilt";
+import { useSceneDepth } from "./motion/useSceneDepth";
 import FabricRibbon from "./FabricRibbon";
 
 export default function HeroFabricVisual() {
   const tilt = usePointerTilt<HTMLDivElement>(2.5);
+  const depth = useSceneDepth<HTMLDivElement>();
 
   return (
-    <div className="hero-fabric-scene">
+    <div className="hero-fabric-scene" ref={depth}>
       <FabricRibbon variant="hero" />
       <div className="hero-fabric-mat" aria-hidden="true" />
       <div className="hero-fabric-photo" {...tilt} aria-label="Curated textile fabric rolls and swatch samples">

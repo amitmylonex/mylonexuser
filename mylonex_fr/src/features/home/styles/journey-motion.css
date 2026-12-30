@@ -3,7 +3,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .landing-root .textile-journey[data-journey-motion="on"] {
-    --journey-travel: clamp(3000px, 410svh, 3900px);
+    --journey-travel: clamp(1750px, 215svh, 2250px);
     --journey-viewport: calc(100svh - var(--journey-header, 64px));
     scroll-margin-top: var(--journey-header, 64px);
   }
@@ -103,7 +103,7 @@
   }
 
   @media (max-width: 767px) {
-    .landing-root .textile-journey[data-journey-motion="on"] { --journey-travel: clamp(2700px, 390svh, 3500px); }
+    .landing-root .textile-journey[data-journey-motion="on"] { --journey-travel: clamp(1600px, 215svh, 2100px); }
     .landing-root [data-journey-motion="on"] .journey-layout {
       grid-template-rows: auto minmax(310px, 1fr);
       align-items: stretch;

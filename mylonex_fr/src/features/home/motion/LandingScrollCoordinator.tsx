@@ -64,12 +64,11 @@ export default function LandingScrollCoordinator() {
       const isDesktopMotion = motion.matches;
       if (intro && loom && stageHeight) {
         const travel = Math.max(1, intro.height - stageHeight);
-        const state = loomIntroFrame(clampProgress((y - intro.top) / travel));
+        // Browsers round scroll positions, so finish within a pixel of the end (as after "Skip to website").
+        const state = loomIntroFrame(clampProgress((y - intro.top + 1) / travel));
         const mode = state.progress === 1 ? "done" : state.handoff > 0 ? "handoff" : "active";
         root.dataset.loomIntro = mode;
         if (header) header.inert = mode !== "done";
-        root.style.setProperty("--loom-opacity", String(1 - state.handoff));
-        root.style.setProperty("--loom-handoff", String(state.handoff));
         root.style.setProperty("--loom-cue", String(state.cue));
         root.style.setProperty("--loom-hero-offset", `${Math.min(0, y - intro.top - travel)}px`);
         loom.paint(state);
@@ -119,6 +118,7 @@ export default function LandingScrollCoordinator() {
       if (!isReduced && loom && !root.dataset.loomIntro) root.dataset.loomIntro = "active";
       if (isReduced) {
         journey?.reset();
+        loom?.stop();
         cancelAnimationFrame(frame);
         frame = 0;
 
@@ -176,6 +176,7 @@ export default function LandingScrollCoordinator() {
       revealTargets.forEach(element => { delete element.dataset.detailSeen; });
       resize.disconnect();
       journey?.destroy();
+      loom?.stop();
       restoration.destroy();
       motion.removeEventListener("change", setMode);
       reducedMotion.removeEventListener("change", setMode);
@@ -189,7 +190,7 @@ export default function LandingScrollCoordinator() {
       delete root.dataset.scrollMotion;
       delete root.dataset.loomIntro;
       if (header) header.inert = false;
-      ["--loom-opacity", "--loom-handoff", "--loom-cue", "--loom-hero-offset"].forEach(property => root.style.removeProperty(property));
+      ["--loom-cue", "--loom-hero-offset"].forEach(property => root.style.removeProperty(property));
       scenes.forEach(({ element }) => {
         delete element.dataset.sceneNear;
         delete element.dataset.storyStage;

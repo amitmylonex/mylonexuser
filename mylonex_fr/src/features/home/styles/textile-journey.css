@@ -23,7 +23,7 @@
 .landing-root .journey-continuation { max-width: 48ch; margin-top: 20px; padding-top: 16px; border-top: 1px solid #9ebce64d; color: #b2c6e3; font-size: .75rem; line-height: 1.6; }
 
 .landing-root .journey-visual { position: relative; min-width: 0; }
-.landing-root .journey-texture { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.landing-root .journey-texture, .landing-root .journey-yarns { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .landing-root .journey-loom, .landing-root .journey-piece, .landing-root .journey-visual-orbit { display: none; }
 
 .landing-root .journey-stages { display: grid; gap: 16px; }

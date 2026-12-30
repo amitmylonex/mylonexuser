@@ -1,6 +1,6 @@
 import { paintCloth } from "./journey-cloth";
 import { FABRIC_EDGE, STRIP_STAGGER, loomBox, lowerBox, minimumWaitingStageHeight, mix, mixBox, panelBox, type JourneyBox } from "./journey-geometry";
-import { paintLoom } from "./journey-loom";
+import { createLoomPainter } from "./journey-loom";
 import { journeyFrame, journeyProgress } from "./journey-state";
 import { clampProgress } from "./scroll-state";
 
@@ -11,14 +11,16 @@ export function createJourneyMotion(root: HTMLElement) {
   const story = section?.querySelector<HTMLElement>(".journey-story-copy");
   const stage = section?.querySelector<HTMLElement>(".journey-visual");
   const texture = stage?.querySelector<HTMLImageElement>(".journey-texture");
+  const yarns = stage?.querySelector<HTMLImageElement>(".journey-yarns");
   const label = stage?.querySelector<HTMLElement>(".journey-swatch-label");
   const loom = stage?.querySelector<HTMLCanvasElement>(".journey-loom")?.getContext("2d");
-  if (!section || !scene || !story || !stage || !texture || !label || !loom) return null;
+  if (!section || !scene || !story || !stage || !texture || !yarns || !label || !loom) return null;
 
   const cards = Array.from(stage.querySelectorAll<HTMLElement>(".journey-spec-card"));
   const layers = Array.from(stage.querySelectorAll<HTMLCanvasElement>(".journey-piece"), canvas => canvas.getContext("2d"));
   if (cards.length !== 3 || layers.length !== 3 || !layers.every(layer => layer !== null)) return null;
 
+  const paintLoom = createLoomPainter(yarns);
   let bleed = 0;
   let copyWidth = 0;
   let stackOffset = 7;
@@ -102,8 +104,8 @@ export function createJourneyMotion(root: HTMLElement) {
       label.style.setProperty("--journey-label-opacity", String(frame.cloth * (1 - frame.split)));
       label.style.setProperty("--journey-label-x", pixels(swatch.x + 12));
       label.style.setProperty("--journey-label-y", pixels(swatch.y + swatch.height - 23));
-      section.style.setProperty("--journey-thread-meter", String(clampProgress(progress / .335)));
-      section.style.setProperty("--journey-fabric-meter", String(clampProgress((progress - .335) / .605)));
+      section.style.setProperty("--journey-thread-meter", String(clampProgress(progress / .245)));
+      section.style.setProperty("--journey-fabric-meter", String(clampProgress((progress - .245) / .635)));
 
       frame.pieces.forEach(({ travel, reveal }, index) => {
         const layer = layers[index];

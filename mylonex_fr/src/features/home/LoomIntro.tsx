@@ -9,6 +9,7 @@ export default function LoomIntro() {
         <div hidden>
           <Image data-loom-texture src={pearl} alt="" loading="eager" />
           <Image data-loom-cones src="/images/landing/yarn-cones.webp" width={2040} height={510} alt="" loading="eager" />
+          <Image data-loom-parts src="/images/landing/loom-parts.webp" width={1700} height={1605} alt="" loading="eager" />
           <Image data-loom-logo src="/images/mylonex-logo.png" width={1680} height={1440} alt="" loading="eager" />
         </div>
         <a className="loom-skip" href="#sourcing-hero" onClick={event => {

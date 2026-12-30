@@ -50,9 +50,17 @@ export default function FabricDiscovery({ items }: FabricDiscoveryProps) {
         {/* Content */}
         {!hasItems ? (
           <FadeIn delay="300" direction="up">
-            <div className="w-full flex flex-col items-center justify-center min-h-[400px] rounded-3xl border border-dashed border-slate-300 bg-slate-50/50 text-center px-6 py-12">
-              <h3 className="text-xl font-heading font-bold text-slate-800 mb-2">THE LIBRARY IS BEING PREPARED.</h3>
-              <p className="text-slate-500 max-w-md">Public fabric listings will appear here as the collection grows.</p>
+            <div className="library-waiting">
+              {["blue", "green", "natural", "navy"].map(weave => (
+                <div key={weave} className="library-weave" aria-hidden="true">
+                  <span style={{ backgroundImage: `url(/images/landing/weave-${weave}.webp)` }} />
+                  <span className="swatch-peel" />
+                </div>
+              ))}
+              <div className="library-note">
+                <h3>THE LIBRARY IS BEING PREPARED.</h3>
+                <p>Public fabric listings will appear here as the collection grows.</p>
+              </div>
             </div>
           </FadeIn>
         ) : (

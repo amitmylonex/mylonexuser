@@ -26,6 +26,7 @@ export default function FabricSwatch({ fabric, featured = false, order = 0 }: Fa
             <p>Image not supplied</p>
           </div>
         )}
+        <span className="swatch-peel" aria-hidden="true" />
         <span className="swatch-arrow" aria-hidden="true">↗</span>
       </div>
       <div className="swatch-metadata">

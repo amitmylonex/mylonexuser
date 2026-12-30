@@ -17,7 +17,7 @@
     z-index: 55;
     height: calc(100svh + var(--loom-travel));
     margin-bottom: -100svh;
-    --loom-travel: clamp(1100px, 195svh, 1750px);
+    --loom-travel: clamp(1200px, 220svh, 1980px);
     pointer-events: none;
   }
 
@@ -27,7 +27,11 @@
     height: 100svh;
     overflow: hidden;
     background: radial-gradient(ellipse at 50% 45%, #fdfdfb 12%, #e9edf4 100%);
-    opacity: var(--loom-opacity, 1);
+  }
+
+  /* The page is revealed as the cloth is drawn aside. */
+  [data-loom-intro="handoff"] .loom-intro-stage {
+    background: none;
   }
 
   [data-loom-intro="done"] .loom-intro-stage {
@@ -88,7 +92,6 @@
   }
 
   .landing-root[data-loom-intro="handoff"] > header {
-    opacity: var(--loom-handoff, 0);
     pointer-events: none;
     transition: none;
   }
@@ -103,7 +106,7 @@
 
   @media (max-width: 640px) {
     .landing-root[data-loom-intro] .landing-loom-intro {
-      --loom-travel: clamp(880px, 145svh, 1200px);
+      --loom-travel: clamp(980px, 165svh, 1360px);
     }
   }
 }
