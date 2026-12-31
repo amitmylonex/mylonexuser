@@ -20,7 +20,7 @@ export default function PasswordSecurityCard() {
     catch (error) { setError(error instanceof Error ? error.message : 'Could not change your password. Please try again.') }
     finally { lock.current = false; setBusy(false) }
   }
-  return <section className="card mx-auto max-w-xl p-6 sm:p-8"><h2 className="text-xl font-semibold">Change password</h2>
+  return <section className="card p-5 sm:p-8"><h2 className="text-xl font-semibold">Change password</h2>
     <p className="mt-2 text-sm text-muted">Confirm your current password to set a new one. Your password is managed securely by the authentication provider.</p>
     <form className="mt-6 space-y-5" onSubmit={submit}>
       {([['currentPassword', 'Current password', 'current-password'], ['newPassword', 'New password', 'new-password'], ['confirmPassword', 'Confirm new password', 'new-password']] as const).map(([name, label, autocomplete]) =>

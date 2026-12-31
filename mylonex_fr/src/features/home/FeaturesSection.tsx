@@ -143,7 +143,7 @@ export default function FeaturesSection() {
         <div className="max-w-2xl space-y-3">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/60 px-3 py-1">
             <span className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-primary">
-              Why MyloNex
+              Why Mylonex
             </span>
           </div>
           <h2 className="font-heading text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">

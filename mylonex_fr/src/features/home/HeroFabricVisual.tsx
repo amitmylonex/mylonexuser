@@ -1,6 +1,6 @@
 import Image from "../../shared/components/SiteImage";
-const heroImage = "/images/landing/mylonex-blue-green-hero.webp";
-const fabricDetail = "/images/landing/mylonex-blue-woven-outer.webp";
+const heroImage = "/images/landing/mylonex-blue-green-hero.avif";
+const fabricDetail = "/images/landing/mylonex-blue-woven-outer.avif";
 import { usePointerTilt } from "./motion/usePointerTilt";
 import { useSceneDepth } from "./motion/useSceneDepth";
 import FabricRibbon from "./FabricRibbon";

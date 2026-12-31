@@ -1,4 +1,4 @@
-.landing-root .textile-journey { background: #102744; }
+.landing-root .textile-journey { background: #0A1A4F; }
 .landing-root .textile-journey h2[data-detail-seen] { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -65,7 +65,9 @@
     left: 0;
     width: var(--journey-panel-width);
     min-height: var(--journey-card-height, 0);
-    opacity: var(--journey-card-opacity, 0);
+    opacity: calc(var(--journey-card-reveal, 0) * 100); /* Unopened cards cast no shadow. */
+    /* The card unrolls over the cloth and is solid throughout, so its text never mixes with the weave. */
+    clip-path: inset(-48px -48px calc((1 - var(--journey-card-reveal, 0)) * (100% + 52px) - 48px));
     transform: translate(var(--journey-card-x, 0px), var(--journey-card-y, 0px))
       scale(var(--journey-card-scale-x, 1), var(--journey-card-scale-y, 1));
     transform-origin: top left;
@@ -114,7 +116,7 @@
     .landing-root [data-journey-motion="on"] .journey-introduction { margin-top: 9px; font-size: .875rem; line-height: 1.55; }
     .landing-root [data-journey-motion="on"] .journey-continuation { margin-top: 8px; padding-top: 7px; font-size: .6875rem; }
     .landing-root [data-journey-motion="on"] .journey-visual {
-      --journey-panel-width: min(400px, calc(100% - 24px));
+      --journey-panel-width: min(400px, calc(100% - 30px));
       height: auto;
       min-height: var(--journey-stage-min, 0px);
     }

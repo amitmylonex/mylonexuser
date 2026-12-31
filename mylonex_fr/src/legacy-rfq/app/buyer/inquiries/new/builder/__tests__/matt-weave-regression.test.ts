@@ -52,8 +52,8 @@ ready`;
     // Production Cycle: ready
     expect(line.draft.productionCycle).toBe("ready_stock");
 
-    // Fabric state remains unstated
-    expect(line.draft.fabricState).toBeUndefined();
+    // Fabric state is unstated, so the requested finish suggests dyed
+    expect(line.draft.fabricState).toBe("dyed");
 
     // No false count/construction ambiguity warning for 2/2
     expect(line.warnings).not.toContain("Review numeric pair “2/2”; count versus construction is ambiguous.");

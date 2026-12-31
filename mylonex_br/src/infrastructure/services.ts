@@ -38,7 +38,7 @@ export function createServices(app: FastifyInstance, config: AppConfig) {
     } : null;
     localAuth = { db, service: localAuthService(db, config.authJwtSecret, Date.now, legacy) };
   } else {
-    app.log.warn('MyloNex sign-in (/api/v1/auth/*) is off until AUTH_JWT_SECRET and DATABASE_URL are set');
+    app.log.warn('Mylonex sign-in (/api/v1/auth/*) is off until AUTH_JWT_SECRET and DATABASE_URL are set');
   }
 
   return { db, buyerAuth, localAuth };

@@ -14,11 +14,11 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   try {
     response = await fetch(base + '/api/v1' + path, options);
   } catch {
-    throw new Error('Could not reach MyloNex. Check your connection and try again.');
+    throw new Error('Could not reach Mylonex. Check your connection and try again.');
   }
   const result = await response.json().catch(() => null);
   if (!response.ok || !result) {
-    throw new ApiError(response.status, result?.message || 'MyloNex is temporarily unavailable.');
+    throw new ApiError(response.status, result?.message || 'Mylonex is temporarily unavailable.');
   }
   return result;
 }

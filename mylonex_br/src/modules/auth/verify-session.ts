@@ -7,7 +7,7 @@ type AuthServices = ReturnType<typeof createServices>['buyerAuth'];
 type LocalAuth = ReturnType<typeof createServices>['localAuth'];
 
 /**
- * Verifies bearer tokens. MyloNex tokens (issued by /api/v1/auth/login) are checked locally
+ * Verifies bearer tokens. Mylonex tokens (issued by /api/v1/auth/login) are checked locally
  * against PostgreSQL. Legacy Supabase tokens are still accepted while the frontends switch over;
  * that fallback is removed together with Supabase.
  */

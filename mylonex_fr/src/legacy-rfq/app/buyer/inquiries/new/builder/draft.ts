@@ -28,6 +28,7 @@ export type RfqLine = {
   blendLegacyText?: string;
   draft: RfqDraft;
   fabricStateInferred?: boolean;
+  productionCycleInferred?: boolean;
   colours: Colour[];
   unsureColours: boolean;
   count: string;
@@ -162,7 +163,8 @@ export function lineDraft(line: RfqLine, destination: Destination = {}): RfqDraf
     ...(line.finishAlternatives?.length ? [`Finish alternatives: ${line.finishAlternatives.join(" or ")}`] : []),
     ...(line.weaveDetection?.mentions ?? []).map(mention =>
       `Weave ${mention.status === "recognized" ? "mention" : "candidate (needs review)"}: ${mention.matchedTerm}`),
-    line.unsureColours && "Exact colours to be confirmed",
+    (line.unsureColours || (["dyed", "printed"].includes(line.draft.fabricState ?? "") && !line.colours.some((colour) => colour.name.trim()))) &&
+      "Exact colours to be confirmed",
     ...(line.colourExclusions || []).map(ex => `Colour exclusion: ${ex}`),
     ...(line.colourAlternatives?.length ? [`Colour alternatives: ${line.colourAlternatives.join(" or ")}`] : []),
     ...(line.colourReferences || []).map(ref => `Colour reference: ${ref}`),

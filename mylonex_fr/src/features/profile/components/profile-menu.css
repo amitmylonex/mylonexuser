@@ -1,0 +1,39 @@
+.profile-menu-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; border: 1px solid transparent; border-radius: 999px; color: #1b2540; transition: background-color .18s ease, border-color .18s ease; }
+.profile-menu-trigger:focus-visible { outline: 2px solid #233DFF; outline-offset: 2px; }
+.profile-menu-name, .profile-menu-arrow { display: none; }
+@media (min-width: 768px) {
+  .profile-menu-trigger { padding: 3px 12px 3px 3px; border-color: #dfe4ee; background: #fff; }
+  .profile-menu-trigger:hover, .profile-menu-trigger[aria-expanded="true"] { border-color: #a9b5ff; background: #f5f6ff; }
+  .profile-menu-trigger > span:first-child { width: 34px; height: 34px; font-size: .8125rem; }
+  .profile-menu-name { display: block; max-width: 110px; overflow: hidden; font-size: .875rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-menu-arrow { display: block; width: 16px; height: 16px; color: #687385; transition: transform .2s ease; }
+  .profile-menu-trigger[aria-expanded="true"] .profile-menu-arrow { transform: rotate(180deg); }
+}
+.profile-menu { position: absolute; right: 0; z-index: 50; width: 308px; max-width: calc(100vw - 32px); margin-top: 10px; overflow: hidden; border: 1px solid #dfe4ee; border-radius: 18px; background: #fff; box-shadow: 0 24px 48px -16px rgba(15, 28, 74, .28), 0 4px 12px -6px rgba(15, 28, 74, .12); transform-origin: top right; animation: profile-menu-open .18s cubic-bezier(.22, 1, .36, 1); }
+/* The blue and green running stitch from the home page thread. */
+.profile-menu-head { position: relative; display: flex; align-items: center; gap: 12px; padding: 18px 18px 19px; background: #f3f5ff; }
+.profile-menu-head::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: repeating-linear-gradient(90deg, #233DFF 0 14px, transparent 14px 20px, #7AD859 20px 34px, transparent 34px 40px); }
+.profile-menu-head > span:first-child { width: 48px; height: 48px; border-color: #233DFF; background: #233DFF; color: #fff; font-size: 1.125rem; }
+.profile-menu-title { overflow: hidden; color: #0f172a; font-size: 1rem; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu-company { overflow: hidden; color: #33405a; font-size: .8125rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu-email { overflow: hidden; color: #596579; font-size: .8125rem; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu-list { display: grid; gap: 2px; padding: 8px; }
+.profile-menu-foot { padding: 8px; border-top: 1px solid #e8ecf3; }
+.profile-menu-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-radius: 12px; color: #0f172a; text-align: left; transition: background-color .15s ease; }
+.profile-menu-item:hover, .profile-menu-item[aria-current="page"] { background: #f3f5ff; }
+.profile-menu-item:focus { outline: none; }
+.profile-menu-item:focus-visible { outline: 2px solid #233DFF; outline-offset: -2px; }
+.profile-menu-icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #eef0ff; color: #233DFF; transition: background-color .15s ease, color .15s ease; }
+.profile-menu-icon svg { width: 19px; height: 19px; }
+.profile-menu-item:hover .profile-menu-icon, .profile-menu-item[aria-current="page"] .profile-menu-icon { background: #233DFF; color: #fff; }
+.profile-menu-label { display: block; font-size: .875rem; font-weight: 600; line-height: 1.35; }
+.profile-menu-hint { display: block; color: #596579; font-size: .75rem; line-height: 1.4; }
+.profile-menu-signout { color: #b42318; font-size: .875rem; font-weight: 600; }
+.profile-menu-signout .profile-menu-icon { background: #fef1f0; color: #b42318; }
+.profile-menu-signout:hover { background: #fef1f0; }
+.profile-menu-signout:hover .profile-menu-icon { background: #b42318; color: #fff; }
+@keyframes profile-menu-open { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .profile-menu { animation: none; }
+  .profile-menu-trigger, .profile-menu-arrow, .profile-menu-item, .profile-menu-icon { transition: none; }
+}

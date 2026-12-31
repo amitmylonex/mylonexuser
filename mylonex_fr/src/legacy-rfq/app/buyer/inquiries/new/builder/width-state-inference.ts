@@ -6,7 +6,7 @@ import { isLycraFibre, isWidthConflictWarning, PLATFORM_WIDTH_INCHES } from "./p
 export function inferFabricStateFromWidth(line: RfqLine, widths: ReturnType<typeof widthPhrases>) {
   if (line.draft.fabricState || line.widthProvenance !== "extracted" || widths.length !== 1
     || line.sourcingAlternatives?.length || line.compositionUncertain
-    || /\b(?:fabric\s+)?state\s*[:=]\s*(?:coated|laminated)\b/i.test(line.original)
+    || /\b(?:fabric\s+)?state\s*[:=]\s*(?:coated|laminated|finished)\b/i.test(line.original)
     || line.warnings.some(warning => isWidthConflictWarning(warning) || /conflicting explicit fabric states|negated fabric state/i.test(warning))) return;
 
   const [width] = widths;
@@ -18,10 +18,10 @@ export function inferFabricStateFromWidth(line: RfqLine, widths: ReturnType<type
   const inches = Number(width.value);
   // Allow only floating-point conversion noise at the inclusive cm endpoints.
   const within = ([min, max]: readonly [number, number]) => inches >= min - 1e-10 && inches <= max + 1e-10;
-  const greige = within(rules.greige);
-  if (!greige && !within(rules.finished)) return;
+  // A finished-range width could be RFD, dyed or printed, so the buyer chooses.
+  if (!within(rules.greige)) return;
 
-  const value = greige ? "greige" : "finished";
+  const value = "greige";
   const reason = "Inferred from stated width and blend. Review or edit the state.";
   line.draft.fabricState = value;
   line.fabricStateInferred = true;

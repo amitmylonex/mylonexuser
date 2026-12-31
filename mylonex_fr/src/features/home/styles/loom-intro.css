@@ -29,7 +29,7 @@
     background: radial-gradient(ellipse at 50% 45%, #fdfdfb 12%, #e9edf4 100%);
   }
 
-  /* The page is revealed as the cloth is drawn aside. */
+  /* The page shows through as the cloth fades. */
   [data-loom-intro="handoff"] .loom-intro-stage {
     background: none;
   }

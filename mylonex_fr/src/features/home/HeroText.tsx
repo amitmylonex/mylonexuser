@@ -6,7 +6,7 @@ export default function HeroText() {
         <span className="hero-title-green">for the textile ecosystem</span>
       </h1>
       <p className="hero-description">
-        MyloNex turns fragmented fabric sourcing into structured end-to-end
+        Mylonex turns fragmented fabric sourcing into structured end-to-end
         execution, from sampling to post-production satisfaction.
       </p>
     </div>

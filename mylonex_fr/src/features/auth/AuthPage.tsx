@@ -56,8 +56,8 @@ export default function AuthPage({ signupPage, initialError }: { signupPage: boo
             </>
           ) : (
             <>
-              <h1>{signupPage ? 'Create your buyer account' : 'Sign in to MyloNex'}</h1>
-              <p>{signupPage ? 'Join MyloNex to start sourcing fabric.' : 'Access your MyloNex account.'}</p>
+              <h1>{signupPage ? 'Create your buyer account' : 'Sign in to Mylonex'}</h1>
+              <p>{signupPage ? 'Join Mylonex to start sourcing fabric.' : 'Access your Mylonex account.'}</p>
               <form method="post" onSubmit={submit}>
                 <fieldset disabled={busy}>
                   {signupPage && <div className="grid gap-4 sm:grid-cols-2">
@@ -68,7 +68,7 @@ export default function AuthPage({ signupPage, initialError }: { signupPage: boo
                         </label>
                         {name === 'phone' && <div className="sm:col-span-2">
                           <label className="consent"><input type="checkbox" name="whatsappConsent" aria-describedby="registration-whatsapp-help" />
-                            <span>Send me inquiry confirmations and updates from MyloNex on WhatsApp.</span>
+                            <span>Send me inquiry confirmations and updates from Mylonex on WhatsApp.</span>
                           </label>
                           <p id="registration-whatsapp-help" className="mt-1 text-xs text-muted">You can change this anytime in Profile.</p>
                         </div>}
@@ -89,7 +89,7 @@ export default function AuthPage({ signupPage, initialError }: { signupPage: boo
                   <button className="btn-primary" type="submit">{signupPage ? busy ? 'Creating account…' : 'Create account' : busy ? 'Signing in…' : 'Sign in'}</button>
                 </fieldset>
               </form>
-              <p className="switch">{signupPage ? 'Already registered? ' : 'New to MyloNex? '}
+              <p className="switch">{signupPage ? 'Already registered? ' : 'New to Mylonex? '}
                 <a href={signupPage ? paths.login : paths.signup}>{signupPage ? 'Sign in' : 'Create a buyer account'}</a>
               </p>
             </>

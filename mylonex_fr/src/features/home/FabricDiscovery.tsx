@@ -1,3 +1,4 @@
+import Image from "../../shared/components/SiteImage";
 import Link from "../../shared/components/SiteLink";
 import type { FabricCardItem } from "./FabricCard";
 import FabricSwatch from "./FabricSwatch";
@@ -22,7 +23,7 @@ export default function FabricDiscovery({ items }: FabricDiscoveryProps) {
           <div className="max-w-2xl text-left">
             <FadeIn delay="none" direction="up">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--landing-accent)] mb-3 block">
-                MyloNex Fabric Library
+                Mylonex Fabric Library
               </span>
             </FadeIn>
             <FadeIn delay="100" direction="up">
@@ -32,7 +33,7 @@ export default function FabricDiscovery({ items }: FabricDiscoveryProps) {
             </FadeIn>
             <FadeIn delay="200" direction="up">
               <p className="text-base sm:text-lg text-[var(--landing-text-muted)] leading-relaxed">
-                Explore fabrics across the MyloNex ecosystem — from everyday essentials to specialized textile requirements.
+                Explore fabrics across the Mylonex ecosystem — from everyday essentials to specialized textile requirements.
               </p>
             </FadeIn>
           </div>
@@ -53,7 +54,7 @@ export default function FabricDiscovery({ items }: FabricDiscoveryProps) {
             <div className="library-waiting">
               {["blue", "green", "natural", "navy"].map(weave => (
                 <div key={weave} className="library-weave" aria-hidden="true">
-                  <span style={{ backgroundImage: `url(/images/landing/weave-${weave}.webp)` }} />
+                  <span><Image src={`/images/landing/weave-${weave}.avif`} alt="" fill className="object-cover" /></span>
                   <span className="swatch-peel" />
                 </div>
               ))}

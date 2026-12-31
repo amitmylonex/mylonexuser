@@ -1,7 +1,7 @@
 {
   "name": "mylonex_br",
   "version": "1.0.0",
-  "description": "MyloNex Backend API",
+  "description": "Mylonex Backend API",
   "type": "module",
   "engines": {
     "node": "24.x"

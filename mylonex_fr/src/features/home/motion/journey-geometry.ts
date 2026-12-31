@@ -18,7 +18,7 @@ export function loomBox(width: number, height: number): JourneyBox {
   return { x: (width - clothWidth) * .57, y: height * .20, width: clothWidth, height: clothWidth * .68 };
 }
 
-export const FABRIC_EDGE = 4;
+export const FABRIC_EDGE = 6;
 export const STRIP_STAGGER = 6;
 const WAITING_BOTTOM = 34;
 const WAITING_GAP = 14;

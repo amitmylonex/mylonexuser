@@ -11,7 +11,7 @@ export function inactiveMention(text: string, start: number, end: number): boole
 }
 
 /** RS adjacent to a yarn count/label is ring spun; quote-width + RS retains
- * MyloNex's established ready-stock shorthand. */
+ * Mylonex's established ready-stock shorthand. */
 export function ringSpunCode(text: string, start: number, end: number): boolean {
   return /\b(?:yarn|spinning)\s*[:=]?\s*$|\b\d+(?:['’]?s|ne)?\s*$/i.test(text.slice(Math.max(0, start - 30), start))
     || /^\s*(?:yarn|spun)\b/i.test(text.slice(end));

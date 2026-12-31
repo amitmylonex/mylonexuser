@@ -16,7 +16,7 @@ import { reservePlainContext } from "../../../../../src/domains/rfq/text/plain-c
 import { initializeBlend } from "./blend-state";
 import { widthPhrases } from "../../../../../src/domains/rfq/text/width-phrases";
 import { applyPlatformWidthDefault } from "./platform-width";
-import { inferFabricStateFromShade } from "./shade-inference";
+import { inferFabricStateFromFinish, inferFabricStateFromShade } from "./shade-inference";
 import { recalculateGlmGsm } from "../../../../../src/domains/rfq/text/weight-conversion";
 import { parseWidthBounds } from "../../../../../src/domains/rfq/text/width-bounds";
 import { inferFabricStateFromWidth } from "./width-state-inference";
@@ -282,6 +282,7 @@ export function extractPlainLine(original: string): RfqLine {
     line.warnings.push(`Source mentions ${qualityMatch[1]} separate qualities, but only 1 fabric was supplied. Review for missing entries.`);
   }
   inferFabricStateFromShade(line);
+  inferFabricStateFromFinish(line);
   inferFabricStateFromWidth(line, widthFacts);
   applyPlatformWidthDefault(line);
   const updatedWeight = recalculateGlmGsm(line);

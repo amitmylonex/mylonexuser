@@ -4,23 +4,19 @@ import Wordmark from "./Wordmark";
 
 type LogoProps = {
     href?: string;
-    compact?: boolean;
 };
 
 /**
- * Brand logo using the actual MyloNex logomark image.
- * Renders both the mark and wordmark (unless compact).
+ * Brand logo using the actual Mylonex logomark image.
+ * Renders the symbol beside the wordmark.
  */
-export default function Logo({ href = "/", compact = false }: LogoProps) {
-    const imgSize = compact ? 36 : 48;
+export default function Logo({ href = "/" }: LogoProps) {
     const content = (
         <div className="flex items-center gap-2.5">
-            <LogoMark size={imgSize} alt={compact ? "MyloNex" : ""} />
-            {!compact && (
-                <div className="leading-tight">
-                    <div className="font-heading text-lg font-bold tracking-tight text-ink"><Wordmark /></div>
-                </div>
-            )}
+            <LogoMark size={36} />
+            <div className="leading-tight">
+                <div className="font-heading text-lg font-bold tracking-tight text-ink"><Wordmark /></div>
+            </div>
         </div>
     );
 

@@ -29,13 +29,24 @@ describe("multi-line RFQ draft validation and mapping", () => {
     Object.assign(invalid.draft, { width: "0", gsm: -1, quantity: 1.2 });
     expect(missingRequired(invalid)).toEqual(["GSM", "width", "quantity"]);
   });
-  it("keeps end use and conditional dye/print requirements in the readiness calculation", () => {
+  it("keeps conditional dye/print requirements in the readiness calculation", () => {
     const dyed = line();
     dyed.draft.fabricState = "dyed" as never;
     expect(missingRequired(dyed)).toEqual([]);
-    expect(lineDetailIssues(dyed).join(" ")).toContain("Colours");
+    expect(lineDetailIssues(dyed)).toEqual([]);
+    expect(lineDraft(dyed, destination).additionalSpecs).toContain("Exact colours to be confirmed");
+    const printed = line();
+    printed.draft.fabricState = "printed" as never;
+    expect(lineDetailIssues(printed).join(" ")).toContain("Print method");
+    expect(lineDetailIssues(printed).join(" ")).not.toContain("Colours");
     expect(lineIssues(line(), {})).not.toEqual([]);
     expect(lineDetailIssues(line())).toEqual([]);
+  });
+  it("treats end use as optional", () => {
+    const first = line();
+    const noEndUse = { ...first, draft: { ...first.draft, endUse: undefined } };
+    expect(lineDetailIssues(noEndUse)).toEqual([]);
+    expect(batchSubmissionSchema.safeParse(buildBatch([noEndUse], destination, crypto.randomUUID())).success).toBe(true);
   });
   it("duplicates editable content with independent IDs and no mutation to the original", () => {
     const first = line();

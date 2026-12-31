@@ -1,5 +1,5 @@
 import Image from "../../shared/components/SiteImage";
-const ribbon = "/images/landing/mylonex-blue-green-ribbon.webp";
+const ribbon = "/images/landing/mylonex-blue-green-ribbon.avif";
 
 type FabricRibbonProps = { variant: "hero" | "discovery" | "passport" | "production" | "finale" };
 

@@ -1,19 +1,14 @@
+import useSlowNotice from './useSlowNotice'
 import './fabric-loader.css'
 
+/** The small loader for use inside a page. It stays invisible for the first moment, so quick loads do not flash. */
 export default function FabricLoader({ label }: { label: string }) {
-  return <div role="status" className="flex min-h-12 items-center gap-3 text-sm text-muted">
-    <svg className="fabric-loader h-8 w-9 shrink-0" viewBox="0 0 36 32" aria-hidden="true">
-      <rect width="36" height="32" rx="6" fill="#eef2ff" />
-      <path d="M6 4v24m6-24v24m6-24v24m6-24v24m6-24v24" stroke="#98a2b3" strokeWidth="2" />
-      <g fill="none" strokeWidth="3" strokeLinecap="round">
-        <path d="M4 7h28" stroke="#233DFF" />
-        <path d="M32 13H4" stroke="#7AD859" />
-        <path d="M4 19h28" stroke="#233DFF" />
-        <path d="M32 25H4" stroke="#7AD859" />
-      </g>
-      <path d="M6 11v4m12-4v4m12-4v4M12 17v4m12-4v4M6 23v4m12-4v4m12-4v4" stroke="#98a2b3" strokeWidth="2" />
+  const slow = useSlowNotice()
+  return <div role="status" className="fabric-loader flex min-h-12 items-center gap-3 text-sm text-muted">
+    <svg className="h-4 w-16 shrink-0" viewBox="0 0 61 16" aria-hidden="true">
+      <path stroke="#233DFF" d="M3 8Q8.5 2 14 8T25 8T36 8T47 8T58 8" />
+      <path stroke="#7AD859" d="M3 8Q8.5 14 14 8T25 8T36 8T47 8T58 8" />
     </svg>
-    <span>{label}</span>
+    <span>{label}{slow && ' Still working, thanks for waiting…'}</span>
   </div>
 }
-

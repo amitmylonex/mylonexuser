@@ -188,7 +188,7 @@ test('routes: login, refresh, logout and no-store responses', async () => {
   } finally { await off.close(); }
 });
 
-test('session verifier accepts MyloNex tokens and still routes Supabase tokens to Supabase', async () => {
+test('session verifier accepts Mylonex tokens and still routes Supabase tokens to Supabase', async () => {
   const f = fakeDb();
   const service = localAuthService(f.db, SECRET);
   let supabaseCalls = 0;

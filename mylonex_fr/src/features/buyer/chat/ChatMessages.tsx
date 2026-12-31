@@ -3,7 +3,7 @@ import type { ChatMessage } from './api'
 import { requirementText } from './handoff'
 
 const prompts = [
-  ['Browse Fabric Categories', 'What fabric categories, weaves, and states are available on MyloNex?'],
+  ['Browse Fabric Categories', 'What fabric categories, weaves, and states are available on Mylonex?'],
   ['Find Cotton Twill', 'Show me active cotton twill fabrics with GSM between 140 and 200.'],
   ['Suppliers in Surat', 'Which approved fabric suppliers or mills are based in Surat?'],
   ['Check My Inquiries', 'What is the status of my recent inquiries and quote responses?'],
@@ -31,7 +31,7 @@ export default function ChatMessages({ messages, busy, onPrompt, onRequirement }
     <div role="log" aria-label="Conversation messages" aria-live="polite" className="space-y-5">
       {messages.map(message => <article key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
         <div className={`min-w-0 max-w-[95%] rounded-2xl px-4 py-3 sm:max-w-[85%] ${message.role === 'user' ? 'bg-primary text-white' : 'border border-ink/10 bg-white'}`}>
-          <p className="mb-1 text-xs font-semibold opacity-60">{message.role === 'user' ? 'You' : message.metadata?.responseMode === 'local' ? 'MyloNex Assistant · Guided help' : 'MyloNex AI'}</p>
+          <p className="mb-1 text-xs font-semibold opacity-60">{message.role === 'user' ? 'You' : message.metadata?.responseMode === 'local' ? 'Mylonex Assistant · Guided help' : 'Mylonex AI'}</p>
           <FormattedText text={message.content} />
           {!!message.metadata?.inquiries?.length && <div className="mt-3 space-y-2">{message.metadata.inquiries.map(inquiry =>
             <a key={inquiry.id} href={'/buyer/inquiries/' + encodeURIComponent(inquiry.id)} className="block rounded-lg border border-ink/10 p-3 text-sm text-primary">{inquiry.rfqNumber} · {inquiry.fabricName} →</a>)}</div>}

@@ -84,7 +84,7 @@ function buildFabricStateSummary(data: CreateRfqInput) {
         parts.push(`Print Base: ${data.printBaseType.toUpperCase()}`);
     }
 
-    parts.push(`End Use: ${data.endUse}`);
+    if (data.endUse) parts.push(`End Use: ${data.endUse}`);
 
     return parts.join(" | ");
 }

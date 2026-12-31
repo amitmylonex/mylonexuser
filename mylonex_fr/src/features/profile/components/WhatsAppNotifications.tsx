@@ -1,46 +1,60 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { BuyerProfile } from '../types/profile.types'
 import { saveWhatsAppPreference } from '../api/profileApi'
+import { replaceRoute } from '../../../routes'
+import { readablePhone } from './readable-phone'
+import './whatsapp-notifications.css'
+
 
 export default function WhatsAppNotifications({ profile }: { profile: BuyerProfile }) {
   const saved = profile.buyerProfile?.whatsappConsent ?? false
   const phone = profile.buyerProfile?.phone
-  const [draft, setDraft] = useState<boolean | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<boolean | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const lock = useRef(false)
-  const checked = draft ?? saved, changed = checked !== saved
-  async function submit(event: FormEvent) {
-    event.preventDefault()
-    if (lock.current || !changed) return
-    lock.current = true; setBusy(true); setMessage(''); setError('')
+  const on = pending ?? saved
+  useEffect(() => {
+    if (!message) return
+    const timer = window.setTimeout(() => setMessage(''), 5000)
+    return () => window.clearTimeout(timer)
+  }, [message])
+
+  async function toggle() {
+    if (lock.current) return
+    lock.current = true; setPending(!saved); setMessage(''); setError('')
     try {
-      await saveWhatsAppPreference(checked)
-      setDraft(null); setMessage('Your WhatsApp notification preference has been saved.')
+      await saveWhatsAppPreference(!saved)
+      setMessage(`WhatsApp updates are ${saved ? 'off' : 'on'}.`)
     } catch {
-      setError('Your preference change could not be confirmed. Try again or refresh to check the saved setting.')
-    } finally { lock.current = false; setBusy(false) }
+      setError('Your change could not be confirmed. Try again, or refresh to check the saved setting.')
+    } finally { lock.current = false; setPending(null) }
   }
-  return <section className="card p-6 sm:p-8" aria-labelledby="whatsapp-notifications-heading">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 id="whatsapp-notifications-heading" className="text-lg font-semibold">WhatsApp notifications</h2>
-      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${saved ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-600'}`}>Notifications {saved ? 'on' : 'off'}</span>
+  function addNumber() {
+    const field = document.querySelector<HTMLInputElement>('#profile-phone input[type="tel"]')
+    if (field) field.focus()
+    else replaceRoute('/buyer/profile/edit#profile-phone')
+  }
+
+  return <section className="card whatsapp-card" aria-labelledby="whatsapp-notifications-heading">
+    <div className="whatsapp-row">
+      <svg className="whatsapp-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3.5 20.5 4.8 16A8.5 8.5 0 1 1 8 19.2l-4.5 1.3Z" /><path d="M8.5 10.5h7M8.5 13.8h4.5" />
+      </svg>
+      <div className="whatsapp-text">
+        <h2 id="whatsapp-notifications-heading">WhatsApp updates</h2>
+        <p>{on ? 'On' : 'Off'}</p>
+      </div>
+      <button type="button" role="switch" className="whatsapp-switch" aria-checked={on} aria-labelledby="whatsapp-notifications-heading"
+        aria-describedby="whatsapp-help" aria-busy={pending !== null} disabled={!phone && !saved} onClick={() => { void toggle() }}><span /></button>
     </div>
-    <p className="mt-3 text-sm text-muted">Destination mobile number</p>
-    <p className="mt-1 break-words font-medium">{phone || 'No mobile number saved'}</p>
-    <a className="mt-1 inline-block text-sm text-primary underline" href="/buyer/profile/edit#profile-phone">Edit mobile number</a>
-    <form onSubmit={submit} className="mt-5 space-y-4">
-      <label className="flex items-start gap-3 text-sm font-medium">
-        <input className="mt-1 h-4 w-4 shrink-0 accent-primary" type="checkbox" checked={checked} disabled={busy}
-          aria-describedby="whatsapp-preference-help" onChange={event => { setDraft(event.target.checked); setMessage(''); setError('') }} />
-        <span>Send me inquiry confirmations and updates on WhatsApp.</span>
-      </label>
-      <p id="whatsapp-preference-help" className="text-xs text-muted">Uses your saved profile mobile number. You can turn this off at any time. New inquiry confirmations do not require Admin approval; previously skipped confirmations are not resent.</p>
-      {!phone && <p className="text-sm text-amber-700">Add a mobile number to your profile before WhatsApp notifications can be delivered.</p>}
-      {changed && <p className="text-xs text-muted">You have an unsaved preference change.</p>}
-      <div aria-live="polite">{message && <p role="status" className="text-sm text-green-700">{message}</p>}{error && <p role="alert" className="text-sm text-red-700">{error}</p>}</div>
-      <button type="submit" className="btn-primary" disabled={busy || !changed}>{busy ? 'Saving preference…' : 'Save WhatsApp preference'}</button>
-    </form>
+    <div className="whatsapp-number">
+      {phone ? <p>Sent to your mobile number <strong className="whatsapp-phone">{readablePhone(phone)}</strong></p> : <>
+        <p>Add your mobile number to get updates on WhatsApp.</p>
+        <button type="button" className="btn-primary mt-3" onClick={addNumber}>Add mobile number</button>
+      </>}
+    </div>
+    <div aria-live="polite">{message && <p role="status" className="whatsapp-note text-green-700">{message}</p>}{error && <p role="alert" className="whatsapp-note text-red-700">{error}</p>}</div>
+    <p id="whatsapp-help" className="whatsapp-help">Inquiry confirmations and updates. You can turn this off at any time.</p>
   </section>
 }

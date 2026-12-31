@@ -1,6 +1,6 @@
 import { clampProgress, loomIntroFrame } from "./scroll-state";
 import { clothSurface, paintCones } from "./loom-materials";
-import { paintCurtain, paintWovenCloth } from "./loom-cloth";
+import { paintLooseCloth, paintWovenCloth } from "./loom-cloth";
 import { paintFeed, warpTop } from "./loom-feed";
 
 const panel = { x: 108, y: 137, width: 464, height: 314 };
@@ -123,11 +123,12 @@ export function createLoomIntro(section: HTMLElement) {
   let drawnAt = 0;
 
   function draw(frame: ReturnType<typeof loomIntroFrame>, time: number) {
-    if (!ctx || !cones || !loom) return;
+    if (!canvas || !ctx || !cones || !loom) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
     const scale = Math.min((width - 20) / 680, (height - 94) / 668, 1.24);
     if (scale <= 0) return;
+    canvas.style.opacity = String(1 - frame.fade);
     const left = (width - 680 * scale) / 2;
     const bottomAligned = height - 55 - 664 * scale;
     const centered = (height - 668 * scale) / 2;
@@ -155,8 +156,10 @@ export function createLoomIntro(section: HTMLElement) {
 
     if (frame.weave === 1) {
       const zoom = 1 + (Math.max(width / panel.width, height / panel.height) * 1.14 / scale - 1) * frame.approach;
-      const w = panel.width * scale * zoom;
-      const h = panel.height * scale * zoom;
+      // It keeps coming closer while it fades into the page.
+      const closer = zoom * (1 + .4 * frame.handoff);
+      const w = panel.width * scale * closer;
+      const h = panel.height * scale * closer;
       const center = top + (panel.y + panel.height / 2) * scale;
       const y = center + (height / 2 - center) * frame.approach + Math.sin(frame.release * Math.PI) * 5 * scale;
       const box = { x: (width - w) / 2, y: y - h / 2, width: w, height: h };
@@ -169,7 +172,7 @@ export function createLoomIntro(section: HTMLElement) {
         ctx.fillRect(box.x + 6, box.y + 6, w - 12, h - 12);
         ctx.restore();
       }
-      paintCurtain(ctx, cloth, box, .35 + frame.release * .65, frame.handoff, time);
+      paintLooseCloth(ctx, cloth, box, .35 + frame.release * .65, time);
     }
   }
 
@@ -212,6 +215,7 @@ export function createLoomIntro(section: HTMLElement) {
       if (!ticking && alive()) ticking = requestAnimationFrame(tick);
     },
     stop() {
+      canvas.style.opacity = "";
       cancelAnimationFrame(ticking);
       ticking = 0;
       current = undefined;

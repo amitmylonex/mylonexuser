@@ -1,4 +1,4 @@
-import FabricLoader from './shared/components/FabricLoader'
+import PageLoader from './shared/components/PageLoader'
 import SignOutButton from './shared/components/SignOutButton'
 import { useEffect, useState } from 'react'
 import AuthPage from './features/auth/AuthPage'
@@ -53,7 +53,7 @@ export default function AccountRoutes({ href, path }: { href: string; path: stri
   }
 
   if (!current || (destination && destination !== path)) {
-    return <AccountCard busy><FabricLoader label="Checking your session…" /></AccountCard>
+    return <PageLoader label="Checking your session…" />
   }
   const { account } = current
   if (!account) return <AuthPage key={href} signupPage={path === paths.signup}

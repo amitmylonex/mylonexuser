@@ -40,7 +40,7 @@ export default function ImageTextWorkspace({ disabled, capacity, onAdd, onBack }
       <div className={css.text}>
         {extraction.file && !extraction.analysis && <>
           <label className={css.consent}><input type="checkbox" checked={consent} disabled={disabled || extraction.busy} onChange={event => setConsent(event.target.checked)} />
-            Send this image to OpenAI to read its writing. MyloNex does not store or attach the image.</label>
+            Send this image to OpenAI to read its writing. Mylonex does not store or attach the image.</label>
           <button className={styles.primary} type="button" disabled={!consent || disabled || extraction.busy} onClick={() => void extraction.extract()}>{extraction.busy ? "Reading image…" : "Extract details"}</button>
           <p role="status" className="min-h-6">{extraction.busy ? "Reading image…" : ""}</p>
           {extraction.busy && <button className={styles.secondary} type="button" onClick={extraction.cancel}>Cancel extraction</button>}

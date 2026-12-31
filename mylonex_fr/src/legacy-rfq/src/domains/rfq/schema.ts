@@ -131,8 +131,6 @@ const fabricStateBaseSchema = z.object({
 function validateFabricState(
     data: {
         fabricState: string;
-        colorInfo?: string;
-        colorInfoList?: string[];
         dyeMethod?: string;
         dyeColorType?: string;
         printMethod?: string;
@@ -142,22 +140,8 @@ function validateFabricState(
     },
     ctx: z.RefinementCtx
 ) {
-    // Collect all color entries: legacy single + multi-color list
-    const colorEntries = [
-        ...(data.colorInfo?.trim() ? [data.colorInfo.trim()] : []),
-        ...(data.colorInfoList?.map(c => c.trim()).filter(Boolean) ?? []),
-    ];
-    const hasColor = colorEntries.length > 0;
-
+    // Colours are optional: buyers can send an RFQ before they have chosen them.
     if (data.fabricState === "dyed") {
-        if (!hasColor) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ["colorInfo"],
-                message: "At least one color is required for dyed fabrics",
-            });
-        }
-
         if (!isFieldDisabled("dyeMethod")) {
             if (!data.dyeMethod) {
                 ctx.addIssue({
@@ -202,14 +186,6 @@ function validateFabricState(
     }
 
     if (data.fabricState === "printed") {
-        if (!hasColor) {
-            ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                path: ["colorInfo"],
-                message: "At least one color is required for printed fabrics",
-            });
-        }
-
         if (!data.printMethod) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
@@ -253,7 +229,7 @@ function validateFabricState(
 }
 
 export const wovenFabricStateStepSchema = fabricStateBaseSchema.merge(z.object({
-    endUse: z.enum(WOVEN_END_USES, { error: "End use is required" }),
+    endUse: z.enum(WOVEN_END_USES, { error: "Choose an end use from the list" }).optional(),
 })).superRefine((data, ctx) => {
     validateFabricState(data, ctx);
 });

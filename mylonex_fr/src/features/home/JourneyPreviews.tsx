@@ -121,7 +121,7 @@ export default function JourneyPreviews() {
               </div>
               <div className="journey-preview-bar">
                 <span className="journey-preview-brand">
-                  <Image src="/images/mylonex-clean.svg" width={17} height={17} alt="" /> MyloNex
+                  <Image src="/images/mylonex-mark.svg" width={22} height={15} alt="" /> Mylonex
                 </span>
                 <span>{rfq.id} · Line 1</span>
               </div>

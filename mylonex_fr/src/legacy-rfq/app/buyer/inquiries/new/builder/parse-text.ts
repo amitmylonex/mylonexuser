@@ -10,7 +10,6 @@ import { inferFabricStateFromShade } from "./shade-inference";
 import { applyPlatformWidthDefault } from "./platform-width";
 import { recalculateGlmGsm } from "../../../../../src/domains/rfq/text/weight-conversion";
 import { parseWidthBounds } from "../../../../../src/domains/rfq/text/width-bounds";
-import { supplyStates } from "../../../../../src/domains/rfq/text/supply-state";
 
 export const MAX_LINES = 200;
 export const TEXT_REVIEW_WARNING = "Review grouping and every extracted value before sending. Unresolved wording is retained in notes and the original source.";
@@ -85,9 +84,7 @@ function description(text: string): RfqLine {
       ...(mention.needsReview ? { reason: "Weave interpretation needs review." } : {}) });
     if (mention.needsReview) line.warnings.push(`Review weave ${mention.status === "recognized" ? "mention" : "candidate"}: “${mention.matchedTerm}”. It is not automatically confirmed as a weave.`);
   }
-  const states = BUYER_FABRIC_STATES.filter(state => state === "finished"
-    ? supplyStates(text).some(item => item.value === state)
-    : new RegExp(`\\b${state}\\b`, "i").test(text));
+  const states = BUYER_FABRIC_STATES.filter(state => new RegExp(`\\b${state}\\b`, "i").test(text));
   if (states.length === 1) line.draft.fabricState = states[0];
   else if (states.length > 1) line.warnings.push("Several fabric states were mentioned; choose one.");
   inferFabricStateFromShade(line);

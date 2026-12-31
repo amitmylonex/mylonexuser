@@ -19,7 +19,7 @@ export function journeyFrame(value: number) {
   const progress = clampProgress(value);
   const pieces = arrivals.map(([start, end]) => ({
     travel: ease(progress, start, end),
-    reveal: ease(progress, end - .022, end),
+    reveal: ease(progress, end - .04, end),
   }));
   return {
     progress,

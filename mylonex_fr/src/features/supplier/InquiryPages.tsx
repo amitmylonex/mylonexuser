@@ -17,7 +17,7 @@ function SupplierList() {
   return <div className="space-y-6">
     <PortalBanner label="Supplier Portal" title="Inquiries" description="Review incoming fabric requirements and track your quotes." />
     <p className="rounded-2xl border border-[#c7d2fe] bg-[#eef2ff] px-5 py-4 text-sm text-[#344054]">
-      Buyer contact details are kept private. MyloNex reviews quotes before releasing them to buyers.
+      Buyer contact details are kept private. Mylonex reviews quotes before releasing them to buyers.
     </p>
     <h2 className="text-lg font-semibold">Production RFQs</h2>
     <div className="flex flex-wrap gap-3"><label>Search RFQs<input className="input" type="search" maxLength={200} value={q} onChange={e => { setQ(e.target.value); setPage(1) }} /></label>

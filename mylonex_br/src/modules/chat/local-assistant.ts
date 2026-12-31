@@ -11,7 +11,7 @@ export async function localAssistant(db: PrismaClient, userId: string, message: 
   const text = message.trim().toLowerCase();
   const metadata: Record<string, Prisma.InputJsonValue> = { responseMode: 'local' };
   const reply = (content: string) => ({ content, metadata });
-  if (/^(?:hi+|hey+|hello+|namaste|good\s+(?:morning|afternoon|evening))[!.,\s]*$/i.test(text)) return reply('Hello! Welcome to MyloNex. ' + help);
+  if (/^(?:hi+|hey+|hello+|namaste|good\s+(?:morning|afternoon|evening))[!.,\s]*$/i.test(text)) return reply('Hello! Welcome to Mylonex. ' + help);
   if (/^(?:thanks?(?: you)?|thank you|ok(?:ay)?|great|bye)[!.,\s]*$/i.test(text)) return reply('You’re welcome! I’m here whenever you need help with fabrics, suppliers or your RFQs.');
   if (/\b(?:how are you|who are you|what can you do|help|support|how (?:do|can|to|should)|create (?:an? )?(?:rfq|inquiry)|submit (?:an? )?(?:rfq|inquiry))\b/i.test(text)) return reply(help);
   if (/\b(?:what is|what does|explain|meaning of)\b.*\b(?:gsm|moq|rfq|twill|greige)\b/i.test(text)) {
@@ -27,7 +27,7 @@ export async function localAssistant(db: PrismaClient, userId: string, message: 
   }
   if (/\b(?:categor(?:y|ies)|weaves? and states|fabric types)\b/i.test(text)) {
     const result = await runChatTool(db, userId, 'get_catalog_categories', {}) as { fibers: string[]; weaves: string[]; states: string[] };
-    return reply(`MyloNex supports these sourcing options:\n- **Fibres:** ${result.fibers.join(', ')}\n- **Weaves:** ${result.weaves.join(', ')}\n- **Fabric states:** ${result.states.join(', ')}\n\nAvailability comes from active listings. Tell me the fabric you need, or open Fabrics to browse.`);
+    return reply(`Mylonex supports these sourcing options:\n- **Fibres:** ${result.fibers.join(', ')}\n- **Weaves:** ${result.weaves.join(', ')}\n- **Fabric states:** ${result.states.join(', ')}\n\nAvailability comes from active listings. Tell me the fabric you need, or open Fabrics to browse.`);
   }
   if (/\b(?:my|recent|past|status|track|check|show|list)\b.*\b(?:inquir(?:y|ies)|rfqs?|quotes?|responses?)\b|\b(?:inquir(?:y|ies)|rfqs?)\b.*\b(?:status|track|quote)\b/i.test(text)) {
     const rows = await runChatTool(db, userId, 'get_my_inquiries', {}) as { id: string; rfqNumber: string; fabricName: string; quantity: number; status: string; _count: { matches: number } }[];

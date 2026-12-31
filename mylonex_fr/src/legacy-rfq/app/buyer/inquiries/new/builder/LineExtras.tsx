@@ -137,7 +137,7 @@ export default function LineExtras({
       </section>
       <details className={styles.moreDetails} open={!d.endUse}>
         <summary>
-          More details <span>End use required · target price and fabric name optional</span>
+          More details <span>· optional</span>
         </summary>
         <div className={styles.twoColumns}>
           <Select

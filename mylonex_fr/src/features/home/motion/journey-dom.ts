@@ -132,13 +132,13 @@ export function createJourneyMotion(root: HTMLElement) {
         piece.y -= Math.sin(travel * Math.PI) * Math.min(52, width * .12);
 
         if (frame.split) {
-          paintCloth(layer, texture, piece, { from, to, phase: frame.phase, ripple: ripple * (1 - expansion), opacity: 1 });
+          paintCloth(layer, texture, piece, { from, to, phase: frame.phase, ripple: ripple * (1 - expansion), opacity: 1, finish: clampProgress((expansion - .7) / .3) });
         }
         card.style.setProperty("--journey-card-x", pixels(piece.x + FABRIC_EDGE));
         card.style.setProperty("--journey-card-y", pixels(piece.y + FABRIC_EDGE));
         card.style.setProperty("--journey-card-scale-x", String(Math.max(.01, (piece.width - 2 * FABRIC_EDGE) / cardSize.width)));
         card.style.setProperty("--journey-card-scale-y", String(Math.max(.01, (piece.height - 2 * FABRIC_EDGE) / cardSize.height)));
-        card.style.setProperty("--journey-card-opacity", String(reveal));
+        card.style.setProperty("--journey-card-reveal", String(reveal));
         card.style.setProperty("--journey-card-light", String(1 - .17 * Math.min(depth, 1)));
       });
       section.dataset.storyStage = String(frame.stage);

@@ -7,7 +7,7 @@
   border-radius: 11px;
   background: #f2f5fb;
   color: #14233e;
-  box-shadow: 0 12px 28px #04152e44;
+  box-shadow: 0 14px 32px #040B2E66;
   font-size: .75rem;
   line-height: 1.35;
 }
@@ -18,7 +18,7 @@
   align-items: center;
   gap: 9px;
   padding: 9px 12px;
-  background: #142641;
+  background: #0D1C52;
   color: #f3f7ff;
 }
 .textile-journey .journey-preview-header h3 { color: inherit; font-size: .875rem; font-weight: 650; line-height: 1.2; }

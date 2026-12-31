@@ -6,7 +6,7 @@ type Body = Record<string, unknown> | undefined;
 const field = (body: unknown, name: string) => (body && typeof body === 'object' ? (body as Body)?.[name] : undefined);
 
 /**
- * MyloNex-owned sign-in for both the user and admin sites. The admin API verifies the issued
+ * Mylonex-owned sign-in for both the user and admin sites. The admin API verifies the issued
  * access tokens with the shared AUTH_JWT_SECRET. Responses never reveal whether an email exists.
  */
 export async function registerLocalAuthRoutes(app: FastifyInstance, auth: LocalAuthService | null) {

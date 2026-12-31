@@ -2,6 +2,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import type { BuyerProfile } from '../types/profile.types'
 import { profileSchema } from '../schemas/profileSchema'
 import { saveProfile } from '../api/profileApi'
+import { submissionPhone } from '../../../shared/components/phone-number'
+import MobileNumberEditor from './MobileNumberEditor'
 import { getIndiaCities, getIndiaStates } from '../../../legacy-rfq/app/buyer/inquiries/new/components/indiaLocations'
 
 export default function ProfileForm({ profile }: { profile: BuyerProfile }) {
@@ -9,6 +11,7 @@ export default function ProfileForm({ profile }: { profile: BuyerProfile }) {
   const [fields, setFields] = useState({ fullName: profile.fullName || '', company: p?.company || '', phone: p?.phone || '',
     designation: p?.designation || '', gstNumber: p?.gstNumber || '', address: p?.address || '',
     state: p?.state || '', city: p?.city || '', pincode: p?.pincode || '' })
+  const [phoneCountry, setPhoneCountry] = useState<string>()
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState('')
@@ -18,7 +21,7 @@ export default function ProfileForm({ profile }: { profile: BuyerProfile }) {
   function field(key: Field, label: string, maxLength: number, type = 'text', hint?: string) {
     return <label className="block text-sm font-medium" htmlFor={'profile-' + key}>{label}
       <input id={'profile-' + key} className="input mt-2 w-full" value={fields[key]} onChange={event => update(key, event.target.value)} type={type} maxLength={maxLength}
-        autoComplete={key === 'fullName' ? 'name' : key === 'company' ? 'organization' : key === 'phone' ? 'tel' : key === 'pincode' ? 'postal-code' : key === 'designation' ? 'organization-title' : 'off'}
+        autoComplete={key === 'fullName' ? 'name' : key === 'company' ? 'organization' : key === 'pincode' ? 'postal-code' : key === 'designation' ? 'organization-title' : 'off'}
         aria-invalid={!!errors[key]} aria-describedby={errors[key] || hint ? key + '-hint' : undefined} disabled={busy} required={key === 'fullName'} />
       {(errors[key] || hint) && <span id={key + '-hint'} className={`mt-1 block text-xs font-normal ${errors[key] ? 'text-red-600' : 'text-muted'}`}>{errors[key] || hint}</span>}
     </label>
@@ -28,6 +31,12 @@ export default function ProfileForm({ profile }: { profile: BuyerProfile }) {
     setMessage(''); setErrors({})
     const input = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.trim() || (key === 'fullName' ? '' : null)]))
     if (typeof input.gstNumber === 'string') input.gstNumber = input.gstNumber.toUpperCase()
+    // A number saved before this check was added may stay as it is.
+    if (typeof input.phone === 'string' && input.phone !== p?.phone) {
+      const number = submissionPhone(input.phone, phoneCountry)
+      if (!number) { setErrors({ phone: 'Check this number, then save again.' }); return }
+      input.phone = number
+    }
     const parsed = profileSchema.safeParse(input)
     if (!parsed.success) { setErrors(Object.fromEntries(parsed.error.issues.map(issue => [String(issue.path[0] || 'form'), issue.message]))); return }
     lock.current = true; setBusy(true)
@@ -39,7 +48,7 @@ export default function ProfileForm({ profile }: { profile: BuyerProfile }) {
     <div><h2 className="text-lg font-semibold">Personal and company details</h2><p className="mt-1 text-sm text-muted">Keep your sourcing account up to date. Only your own profile can be edited.</p></div>
     <fieldset disabled={busy} className="grid min-w-0 gap-5 sm:grid-cols-2">
       {field('fullName', 'Full name *', 200)}{field('company', 'Company name', 200)}
-      {field('phone', 'Mobile number', 50, 'tel', '10–15 digits; include + for an international country code.')}{field('designation', 'Designation', 100)}
+      <MobileNumberEditor value={fields.phone} country={phoneCountry} error={errors.phone} onChange={(value, country) => { update('phone', value); setPhoneCountry(country) }} />{field('designation', 'Designation', 100)}
       {field('gstNumber', 'GSTIN (optional)', 15)}
       <div><p className="text-sm font-medium">Registered email</p><p className="mt-2 break-words rounded-lg bg-slate-50 p-3 text-sm">{profile.email}</p><p className="mt-1 text-xs text-muted">Email changes require a separate verification process.</p></div>
     </fieldset>

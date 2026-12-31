@@ -6,22 +6,49 @@ type ClothSurface = {
   phase: number;
   ripple: number;
   opacity: number;
+  /** 0 for loose cloth, 1 for the finished backing of a card: rounded, calm and stitched. */
+  finish?: number;
 };
+
+const CORNER = 17;
+
+/** Quietens the weave around the card and adds one row of stitching between card and edge. */
+function paintEdge(ctx: CanvasRenderingContext2D, { x, y, width, height }: JourneyBox, finish: number) {
+  const sheen = ctx.createLinearGradient(x, y, x + width * .5, y + height);
+  sheen.addColorStop(0, "#4A60FFD9");
+  sheen.addColorStop(1, "#1F36DBD9");
+  ctx.globalAlpha *= finish;
+  ctx.fillStyle = sheen;
+  ctx.fillRect(x, y, width, height);
+  ctx.beginPath();
+  ctx.roundRect(x + 3, y + 3, width - 6, height - 6, CORNER - 3);
+  ctx.strokeStyle = "#A9E594";
+  ctx.lineWidth = 1.1;
+  ctx.setLineDash([5, 4]);
+  ctx.stroke();
+}
 
 export function paintCloth(
   ctx: CanvasRenderingContext2D, image: HTMLImageElement, box: JourneyBox, surface: ClothSurface,
 ) {
   if (!image.naturalWidth || surface.opacity <= 0) return;
   const { x, y, width, height } = box;
-  const { from, to, phase, ripple, opacity } = surface;
+  const { from, to, phase, ripple, opacity, finish = 0 } = surface;
   // Sample the left selvedge and crop the second selvedge from the source photograph.
   const sourceWidth = image.naturalWidth * .974;
   const sourceY = image.naturalHeight * from;
   const sourceHeight = image.naturalHeight * (to - from);
   ctx.save();
   ctx.globalAlpha = opacity;
+  ctx.imageSmoothingQuality = "high";
+  if (finish > 0) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, CORNER * finish);
+    ctx.clip();
+  }
   if (ripple < .05) {
     ctx.drawImage(image, 0, sourceY, sourceWidth, sourceHeight, x, y, width, height);
+    if (finish > 0) paintEdge(ctx, box, finish);
     ctx.restore();
     return;
   }

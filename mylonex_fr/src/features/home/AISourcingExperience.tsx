@@ -34,7 +34,7 @@ export default function AISourcingExperience({ fabrics }: AISourcingExperiencePr
             
             <FadeIn delay="200" direction="up">
               <p className="text-base sm:text-lg text-[var(--landing-text-muted)] leading-relaxed">
-                Describe what you need in natural language. MyloNex helps structure textile requirements into a seamless sourcing workflow.
+                Describe what you need in natural language. Mylonex helps structure textile requirements into a seamless sourcing workflow.
               </p>
             </FadeIn>
             

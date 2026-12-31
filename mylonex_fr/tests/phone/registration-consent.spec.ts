@@ -21,7 +21,7 @@ for (const checked of [false, true]) for (const verification of ['email', 'immed
       return route.fulfill({ json: profile() })
     })
     await page.goto('/auth/signup')
-    const checkbox = page.getByRole('checkbox', { name: 'Send me inquiry confirmations and updates from MyloNex on WhatsApp.', exact: true })
+    const checkbox = page.getByRole('checkbox', { name: 'Send me inquiry confirmations and updates from Mylonex on WhatsApp.', exact: true })
     await expect(checkbox).not.toBeChecked(); await expect(checkbox).not.toHaveAttribute('required')
     await expect(page.getByText('You can change this anytime in Profile.', { exact: true })).toBeVisible()
     expect(await checkbox.evaluate(el => !!(document.querySelector('input[name="phone"]')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true)

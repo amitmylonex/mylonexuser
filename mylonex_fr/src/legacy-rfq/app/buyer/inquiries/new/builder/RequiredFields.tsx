@@ -7,6 +7,7 @@ import { gsmInferenceHint } from "./inference-evidence";
 import { blendState, updateBlend } from "./blend-state";
 import { detectSourcingAlternatives, analyzeAlternativesComposition } from "../../../../../src/domains/rfq/text/alternatives";
 import { updateLineAlternatives } from "./alternatives-actions";
+import { getRequestedFabricShades } from "./shade-inference";
 import { applyPlatformWidthDefault, recomputePlatformWidth } from "./platform-width";
 import { recalculateGlmGsm } from "../../../../../src/domains/rfq/text/weight-conversion";
 import { isValidWidth, parseWidthBounds } from "../../../../../src/domains/rfq/text/width-bounds";
@@ -287,9 +288,11 @@ export default function RequiredFields({
           ))}
         </div>
         {line.fabricStateInferred && d.fabricState === "dyed" && (
-          <span className={styles.hint}>Inferred from requested shade</span>
+          <span className={styles.hint}>
+            {getRequestedFabricShades(line).length ? "Inferred from requested shade" : "Inferred from the finish. Change it if needed."}
+          </span>
         )}
-        {line.fabricStateInferred && (d.fabricState === "greige" || d.fabricState === "finished") && (
+        {line.fabricStateInferred && d.fabricState === "greige" && (
           <span className={styles.hint}>Inferred from stated width and blend</span>
         )}
       </fieldset>
@@ -327,13 +330,14 @@ export default function RequiredFields({
         </legend>
         <div className={styles.pills}>
           {PRODUCTION_CYCLES.map((cycle) => (
-            <button key={cycle} type="button" aria-pressed={d.productionCycle === cycle} onClick={() => patch({ productionCycle: cycle })}>
+            <button key={cycle} type="button" aria-pressed={d.productionCycle === cycle}
+              onClick={() => onChange({ ...line, productionCycleInferred: false, draft: { ...d, productionCycle: cycle } })}>
               {CYCLE_LABELS[cycle]} <small>{CYCLE_TIMES[cycle]}</small>
             </button>
           ))}
         </div>
         <div className={styles.cycleHint}>
-          <span>Indicative timelines, subject to availability.</span>
+          <span>{line.productionCycleInferred && "Suggested from the quantity. Change it if needed. "}Indicative timelines, subject to availability.</span>
           <button type="button" disabled={!d.productionCycle} onClick={onUseCycle}>
             Use this for all lines
           </button>

@@ -1,13 +1,8 @@
 type Box = { x: number; y: number; width: number; height: number };
 
 /** Uneven, travelling folds: near 1 on a lit ridge, near -1 in a shaded valley. */
-function fold(across: number, time: number, sweep: number) {
-  const broad = Math.sin(across * 15 + Math.sin(across * 5.3 + 1.2) * 1.5 - time * .8 - sweep * 5);
-  if (!sweep) return broad;
-  // Gathering the cloth adds tighter pleats between the broad folds.
-  const tight = Math.sin(across * 46 + Math.sin(across * 9) * 1.8 - sweep * 9);
-  const pleated = Math.min(1, sweep * 2.2);
-  return broad * (1 - .38 * pleated) + tight * .5 * pleated;
+function fold(across: number, time: number) {
+  return Math.sin(across * 15 + Math.sin(across * 5.3 + 1.2) * 1.5 - time * .8);
 }
 
 /** Shades the current path as rounded folds, using one continuous gradient so no slice edges show. */
@@ -35,7 +30,7 @@ export function paintWovenCloth(
   const loose = Math.min(1, woven / 90);
   const bottom = (across: number) => {
     const dip = Math.exp(-(((box.x + across * box.width - shuttleX) / 34) ** 2)) * press;
-    return box.y + woven + dip * 2.6 + fold(across, time, 0) * .55 * loose;
+    return box.y + woven + dip * 2.6 + fold(across, time) * .55 * loose;
   };
   const steps = 58;
   ctx.save();
@@ -54,47 +49,28 @@ export function paintWovenCloth(
   ctx.fillStyle = edge;
   ctx.fillRect(box.x, box.y + woven - 9, box.width, 13);
   ctx.restore();
-  shadeFolds(ctx, box.x, box.x + box.width, .1 * loose, across => fold(across, time, 0));
+  shadeFolds(ctx, box.x, box.x + box.width, .1 * loose, across => fold(across, time));
   ctx.restore();
 }
 
-/** The finished cloth, free of the loom. `sweep` gathers it to the left and off the screen. */
-export function paintCurtain(
-  ctx: CanvasRenderingContext2D, cloth: HTMLCanvasElement, box: Box, wave: number, sweep: number, time: number,
-) {
-  const eased = sweep * sweep * (3 - 2 * sweep);
-  const edge = (across: number) => box.x + box.width * (across * (1 - .8 * eased) - .34 * eased * eased);
-  const ridge = (across: number) => fold(across, time, sweep);
-  const top = (across: number) => box.y + (sweep > 0 ? 0 : ridge(across) * wave * 5);
-  const hem = (across: number) =>
-    box.y + box.height * (1 - eased * (.03 + .2 * across * across)) + ridge(across) * (wave * 5 + eased * box.height * .013);
+/** The finished cloth, free of the loom and rippling gently as it comes towards the viewer. */
+export function paintLooseCloth(ctx: CanvasRenderingContext2D, cloth: HTMLCanvasElement, box: Box, wave: number, time: number) {
+  const ridge = (across: number) => fold(across, time) * wave * 5;
+  const x = (across: number) => box.x + box.width * across;
   const steps = 160;
-
   ctx.save();
   ctx.beginPath();
-  for (let i = 0; i <= steps; i++) ctx.lineTo(edge(i / steps), top(i / steps));
-  for (let i = steps; i >= 0; i--) ctx.lineTo(edge(i / steps), hem(i / steps));
+  for (let i = 0; i <= steps; i++) ctx.lineTo(x(i / steps), box.y + ridge(i / steps));
+  for (let i = steps; i >= 0; i--) ctx.lineTo(x(i / steps), box.y + box.height + ridge(i / steps));
   ctx.closePath();
-  if (sweep > 0) {
-    ctx.save();
-    ctx.shadowColor = "#0c1a3d73";
-    ctx.shadowBlur = 80 * Math.min(1, sweep * 5);
-    ctx.shadowOffsetX = 26 * Math.min(1, sweep * 5);
-    ctx.fillStyle = "#c9d2e2";
-    ctx.fill();
-    ctx.restore();
-  }
   ctx.save();
   ctx.clip();
-  const slices = Math.max(48, Math.min(260, Math.round((edge(1) - edge(0)) / 6)));
+  const slices = Math.max(48, Math.min(260, Math.round(box.width / 6)));
   for (let i = 0; i < slices; i++) {
-    const across = (i + .5) / slices;
-    const x = edge(i / slices);
-    const y = top(across);
     ctx.drawImage(cloth, i * cloth.width / slices, 0, cloth.width / slices, cloth.height,
-      x - .4, y - 1, edge((i + 1) / slices) - x + .8, hem(across) - y + 3);
+      x(i / slices) - .4, box.y + ridge((i + .5) / slices) - 1, box.width / slices + .8, box.height + 3);
   }
   ctx.restore();
-  shadeFolds(ctx, edge(0), edge(1), .11 * wave + .5 * Math.min(1, sweep * 3), ridge);
+  shadeFolds(ctx, box.x, box.x + box.width, .11 * wave, across => fold(across, time));
   ctx.restore();
 }

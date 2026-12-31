@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "../../shared/components/SiteImage";
 
 const filmSource = "/images/landing/mill-production.mp4";
-const poster = "/images/landing/mill-production.jpg";
+const poster = "/images/landing/mill-production.webp";
 
 export default function ProductionFilm() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -12,6 +12,7 @@ export default function ProductionFilm() {
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [interactive, setInteractive] = useState(false);
+  const [posterReady, setPosterReady] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -47,6 +48,19 @@ export default function ProductionFilm() {
     };
   }, [failed]);
 
+  // Browsers fetch a video poster at once, so it is only named when the film is about a screen away.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !window.IntersectionObserver) { setPosterReady(true); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setPosterReady(true);
+      observer.disconnect();
+    }, { rootMargin: "1000px 0px" });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
   const toggle = async () => {
     const video = videoRef.current;
     if (!video) return;
@@ -65,7 +79,7 @@ export default function ProductionFilm() {
         {failed ? (
           <Image src={poster} alt="Textile production machinery" fill sizes="(max-width: 1023px) 90vw, 750px" className="object-cover" />
         ) : (
-          <video ref={videoRef} src={filmSource} poster={poster} preload="none" controls muted loop playsInline
+          <video ref={videoRef} src={filmSource} poster={posterReady ? poster : undefined} preload="none" controls muted loop playsInline
             aria-label="Illustrative footage of threads, looms and workers in a textile mill"
             onPlay={() => { userPaused.current = false; setPlaying(true); }}
             onPause={() => {

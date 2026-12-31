@@ -95,3 +95,19 @@ export function inferFabricStateFromShade(line: RfqLine): void {
   line.draft.fabricState = "dyed";
   line.fabricStateInferred = true;
 }
+
+// These prepare fabric for dyeing or keep it white, so on their own they do not suggest dyed fabric.
+const PREPARATION = /singe|desiz|scour|bleach|optical|brighten|degum|carboni[sz]|weight reduc|pfd/i;
+
+/**
+ * A finish is applied to coloured fabric, so select Dyed when a finish is requested
+ * and the buyer has not mentioned another state or a print.
+ */
+export function inferFabricStateFromFinish(line: RfqLine): void {
+  if (line.draft.fabricState || !line.finish.trim() || line.sourcingAlternatives?.length) return;
+  if (line.finish.split(/[,;/+]|\band\b/i).every((part) => !part.trim() || PREPARATION.test(part))) return;
+  if (line.draft.printMethod || /\b(?:un-?dyed|print(?:s|ed|ing)?|greige|griege|loom\s?state)\b/i.test(line.original)) return;
+  if (line.warnings.some((w) => /conflicting explicit fabric states|negated fabric state/i.test(w))) return;
+  line.draft.fabricState = "dyed";
+  line.fabricStateInferred = true;
+}

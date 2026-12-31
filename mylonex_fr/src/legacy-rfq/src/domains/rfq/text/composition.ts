@@ -4,7 +4,7 @@ import { evidence, type TextFields } from "./types";
 import { TextAnalysis } from "./analysis";
 import { orderedCompositions, type OrderedComposition } from "./composition-lists";
 import { explicitPercentages } from "./composition-percentages";
-import { FIBRE_MODIFIERS_PATTERN } from "./composition-attributes";
+import { cleanQualifier, FIBRE_MODIFIERS_PATTERN } from "./composition-attributes";
 import { reviewUnknownComposition } from "./composition-review";
 export { FIBRE_MODIFIERS_PATTERN } from "./composition-attributes";
 
@@ -19,6 +19,26 @@ function applyOrdered(text: string, candidates: OrderedComposition[], result: Te
   result.fibreQualifiers = [...new Set(candidates.flatMap(candidate => candidate.components.flatMap(item => item.qualifierNote ? [item.qualifierNote] : [])))];
   if (review) result.warnings.push(review);
   if (review) result.compositionReview = text.slice(candidates[0].start, candidates.at(-1)!.end);
+}
+
+const assumedPercentage = (source: string, blend: string) => `Read “${source.trim()}” as ${blend}. Please check it.`;
+
+// "100 cotton shirts" and "100 cotton rolls" count things; they do not describe the blend.
+const COUNTED = /^\s+(?:(?!(?:fabric|cloth|for)\b)[\p{L}-]+\s+){0,2}(?:shirts?|t-?shirts?|garments?|pieces?|pcs|bags?|rolls?|bales?|cones?|towels?|sarees?|saris?|kurt(?:a|i)s?|trousers?|pants|dress(?:es)?|sheets?|sets?|units?|met(?:re|er)s?|mtrs?|m|yards?|yds?|kgs?|kilos?)\b/iu;
+
+/** A single fibre written as "100 cotton", "cotton 100" or "pure cotton", without a percent sign. */
+function wholeFibre(text: string, fibres: RegExpMatchArray[]) {
+  if (new Set(fibres.map(match => fibreName(match[1]))).size !== 1) return undefined;
+  for (const match of fibres) {
+    const start = match.index!, end = start + match[0].length, after = text.slice(end);
+    const before = text.slice(0, start).match(new RegExp(`(?<![\\p{L}\\p{N}_.\\/%×-])(?:100|pure)\\s+(${FIBRE_MODIFIERS_PATTERN})$`, "iu"));
+    if (before && !COUNTED.test(after)) return { fibre: match[1], start: before.index!, text: text.slice(before.index!, end), qualifier: cleanQualifier(before[1]) };
+    // A bare number after the fibre can also be a weight, so it needs a stated weight elsewhere or nothing after it.
+    const trailing = after.match(/^\s+100(?=\s*(?:[,;\n]|$))/);
+    if (trailing && (!after.slice(trailing[0].length).trim() || /\d\s*(?:gsm|g\/m|glm|oz)\b/i.test(text)))
+      return { fibre: match[1], start, text: match[0] + trailing[0], qualifier: undefined };
+  }
+  return undefined;
 }
 
 /** All callers share mapped Unicode normalization and the same grammar. */
@@ -99,11 +119,28 @@ function extractNormalizedComposition(text: string, result: TextFields) {
 
   if (orderedLists.length) { applyOrdered(text, orderedLists, result); return; }
   const unmarked = [...scope.matchAll(new RegExp(`(?<![\\p{L}\\p{N}_./])(\\d+(?:\\.\\d+)?)\\s+(${FIBRE_PATTERN})(?![\\p{L}])`, "giu"))];
+  const joined = unmarked.length >= 2 && unmarked.every((match, index) => !index ||
+    /^(?:[\s/,+&-]|\band\b)*$/i.test(scope.slice(unmarked[index - 1].index! + unmarked[index - 1][0].length, match.index)));
+  const names = unmarked.map(item => fibreName(item[2]));
+  if (joined && new Set(names).size === names.length && Math.abs(unmarked.reduce((sum, item) => sum + Number(item[1]), 0) - 100) < 1e-6) {
+    result.blend = unmarked.map((item, index) => `${item[1]}% ${names[index]}`).join(" ");
+    const reason = assumedPercentage(scope.slice(unmarked[0].index!, unmarked.at(-1)!.index! + unmarked.at(-1)![0].length), result.blend);
+    result.evidence.push(...unmarked.map(item => ({ ...evidence("blend", item), kind: "explicit" as const, reason })));
+    result.warnings.push(reason); return;
+  }
   if (unmarked.length >= 2 && unmarked.every((match, index) => !index || /^[\s/,+-]*$/.test(scope.slice(unmarked[index - 1].index! + unmarked[index - 1][0].length, match.index)))) {
     result.blend = unmarked.map(item => `${item[1]}% ${fibreName(item[2])}`).join(" ");
     result.evidence.push(...unmarked.map(item => ({ ...evidence("blend", item), kind: labelled ? "explicit" as const : "inferred" as const,
       reason: "Ordered fibre percentages without % symbols; review." })));
     result.warnings.push("Composition percentages were read from ordered fibre notation; confirm them."); return;
+  }
+  const whole = wholeFibre(scope, fibres);
+  if (whole) {
+    result.blend = `100% ${fibreName(whole.fibre)}`;
+    const reason = assumedPercentage(whole.text, result.blend);
+    result.evidence.push({ field: "blend", kind: "explicit", text: whole.text, start: whole.start, end: whole.start + whole.text.length, reason });
+    if (whole.qualifier) result.fibreQualifiers = [`${fibreName(whole.fibre)} qualifier: ${whole.qualifier}`];
+    result.warnings.push(reason); return;
   }
   if (fibres.length) {
     result.blend = [...new Set(fibres.map(match => fibreName(match[1])))].join(" / ");

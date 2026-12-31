@@ -3,7 +3,7 @@
 .landing-root .journey-scene {
   position: relative;
   overflow: clip;
-  background: #102744;
+  background: radial-gradient(ellipse 46% 62% at 72% 46%, #3450FF5C, #2C46F02E 48%, #2C46F000 76%), #0A1A4F;
 }
 
 .landing-root .journey-layout {
@@ -48,6 +48,7 @@
 .landing-root .journey-visual-caption i { position: relative; flex: 1; height: 1px; background: #89aee250; }
 
 @media (max-width: 767px) {
+  .landing-root .journey-scene { background: radial-gradient(ellipse 95% 48% at 50% 62%, #3450FF52, #2C46F029 50%, #2C46F000 78%), #0A1A4F; }
   .landing-root .journey-layout { grid-template-columns: minmax(0, 1fr); }
   .landing-root .journey-story-copy h2.landing-hero-text { font-size: clamp(1.625rem, 6.2vw, 2.25rem); }
 }

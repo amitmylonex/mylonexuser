@@ -1,12 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { RfqLine } from "./draft";
 import ImportReview from "./ImportReview";
+import { withDefaultCycle } from "./production-cycle";
 import { readRequirements } from "./read-requirements";
-import { parseSheet, validateSheetFile } from "./parse-sheet";
 import { Icon } from "./Fields";
-import SheetImport from "./SheetImport";
 import styles from "./styles";
+
+// The Excel reader is large, so it is loaded only when a sheet is used.
+const SheetImport = lazy(() => import("./SheetImport"));
 
 // Excel upload is hidden for now. Add "sheet" back here to show its tab again.
 const importMethods: ("text" | "sheet")[] = ["text" /* , "sheet" */];
@@ -33,37 +35,34 @@ export default function ImportDialog({
   const [busy, setBusy] = useState(false);
   const reading = useRef(false);
   const progress = tab === "text" ? "Reading pasted requirements…" : "Reading spreadsheet…";
-  const [useAI, setUseAI] = useState(false);
-  const [aiDeclined, setAiDeclined] = useState(false);
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
     return () => element?.close();
   }, []);
-  function chooseFile(next?: File) {
+  async function chooseFile(next?: File) {
     setReview(null);
     setFile(null);
     setError("");
     if (!next) return;
     try {
+      const { validateSheetFile } = await import("./parse-sheet");
       validateSheetFile(next);
       setFile(next);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Choose a valid sheet.");
     }
   }
-  async function read(withAI: boolean) {
-    if (tab === "text" && withAI && aiDeclined && !useAI) return;
-    if (tab === "text") { setUseAI(withAI); setAiDeclined(!withAI); }
+  async function read() {
     if (reading.current) return;
     reading.current = true;
     setBusy(true);
     setError("");
     try {
-      const lines = tab === "text" ? await readRequirements(text, withAI) : file ? parseSheet(await file.arrayBuffer(), file.name) : [];
+      const lines = tab === "text" ? await readRequirements(text, false) : file ? (await import("./parse-sheet")).parseSheet(await file.arrayBuffer(), file.name) : [];
       if (!lines.length) throw new Error("Choose a filled sheet before reading it.");
       if (lines.length > capacity) throw new Error(`You can add ${capacity} more lines. A draft can contain at most 200 fabrics.`);
-      setReview(lines);
+      setReview(lines.map(withDefaultCycle));
     } catch (error) {
       setError(error instanceof Error ? error.message : "Could not read the lines. Please check your input.");
     } finally {
@@ -138,7 +137,7 @@ export default function ImportDialog({
             <p className={styles.hint}>
               These are editable drafts. Check missing fields and correct them in the builder before submitting.
             </p>
-            <ImportReview lines={review} editable={tab === "text"} useAI={useAI} onChange={setReview} />
+            <ImportReview lines={review} editable={tab === "text"} useAI={false} onChange={(next) => setReview(next.map(withDefaultCycle))} />
             {review.length > capacity && <p role="alert" className={styles.error}>Only {capacity} more draft lines fit. Merge or return to source.</p>}
             <button className={styles.secondary} type="button" onClick={() => setReview(null)}>
               Back to source
@@ -165,14 +164,11 @@ export default function ImportDialog({
               Describe fabrics naturally, across sentences or lines. Use “also need”, “another fabric”, or numbering for a new fabric.
               Include units where possible. Unknown values, ranges and grouping need review. Original text and source phrases are retained.
             </p>
-            <p id="rfq-ai-disclosure" className={styles.hint}>Selecting “Read requirements with AI” sends the original text to OpenAI for complete field extraction and fabric grouping, then reconciles it with local textile parsing. “Read lines” uses local parsing only. AI failures are clearly labelled.</p>
-            <label><input type="checkbox" checked={useAI} disabled={busy} onChange={event => {
-              setUseAI(event.target.checked); setAiDeclined(!event.target.checked);
-            }} /> Use AI to extract complete fabric requirements alongside local parsing. Selecting the AI read action also selects this consent; uncheck to decline.</label>
-            {aiDeclined && <p role="status" className={styles.hint}>AI consent is declined. Select the AI checkbox to enable the AI action, or use local extraction.</p>}
           </>
         ) : (
-          <SheetImport file={file} chooseFile={chooseFile} onError={setError} />
+          <Suspense fallback={<p role="status">Loading the Excel reader…</p>}>
+            <SheetImport file={file} chooseFile={(next) => void chooseFile(next)} onError={setError} />
+          </Suspense>
         )}
       </div>
       <footer className={styles.dialogFooter}>
@@ -181,15 +177,13 @@ export default function ImportDialog({
           <button type="button" className={styles.secondary} disabled={busy} onClick={onClose}>
             Cancel
           </button>
-          {!review && tab === "text" && <button type="button" className={styles.secondary} disabled={busy || !text.trim()} onClick={() => void read(false)}>Read lines</button>}
           <button
             type="button"
             className={styles.primary}
-            disabled={busy || (review ? review.length > capacity || !review.length : tab === "text" ? !text.trim() || aiDeclined && !useAI : !file)}
-            aria-describedby={!review && tab === "text" ? "rfq-ai-disclosure" : undefined}
-            onClick={() => (review ? onAdd(review) : void read(tab === "text"))}
+            disabled={busy || (review ? review.length > capacity || !review.length : tab === "text" ? !text.trim() : !file)}
+            onClick={() => (review ? onAdd(review) : void read())}
           >
-            {busy ? progress : review ? `Add ${review.length} draft lines` : tab === "text" ? "Read requirements with AI" : "Read sheet"}
+            {busy ? progress : review ? `Add ${review.length} draft lines` : tab === "text" ? "Read lines" : "Read sheet"}
           </button>
         </div>
       </footer>

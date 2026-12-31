@@ -73,13 +73,12 @@ export const FABRIC_STATES = [
     "coated_laminated",
 ] as const;
 
-/** Buyer-facing fabric states. Coated/laminated is outside the buyer RFQ. */
+/** Buyer-facing fabric states. Finished and coated/laminated are outside the buyer RFQ. */
 export const BUYER_FABRIC_STATES = [
     "greige",
     "rfd",
     "dyed",
     "printed",
-    "finished",
 ] as const;
 
 export const DYE_METHODS = ["yarn_dyed", "piece_dyed", "dope_dyed"] as const;

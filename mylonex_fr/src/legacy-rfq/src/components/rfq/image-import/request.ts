@@ -12,7 +12,7 @@ export async function requestImageExtraction(endpoint: string, file: File, signa
         response = await builderFetch(endpoint, { method: "POST", body, signal, credentials: "same-origin" });
     } catch {
         throw new Error(signal.aborted ? "Image extraction timed out. Try again or fill the form manually."
-            : "Could not reach image extraction. Check your connection and try again. If running locally, make sure the MyloNex server is running. Your inquiry draft is unchanged.");
+            : "Could not reach image extraction. Check your connection and try again. If running locally, make sure the Mylonex server is running. Your inquiry draft is unchanged.");
     }
     if (response.redirected || response.status === 401) throw new Error("Your session may have expired. Sign in again, then retry image extraction.");
     if (!response.headers.get("content-type")?.includes("application/json")) {

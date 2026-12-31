@@ -1,6 +1,6 @@
 "use client";
 import SubmissionDialog from "./SubmissionDialog";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { batchSubmissionSchema } from "../../../../../src/domains/rfq/batch/schema";
 import { buildBatch, duplicateLine, newLine, type RfqLine } from "./draft";
 import { useBuilder } from "./useBuilder";
@@ -8,13 +8,17 @@ import LineCard from "./LineCard";
 import Summary from "./Summary";
 import Destination from "./Destination";
 import ImportDialog from "./ImportDialog";
-import VoiceDialog from "./VoiceDialog";
-import ImageTextWorkspace from "./ImageTextWorkspace";
 import { hasVoiceSource } from "./voice-lines";
 import { Icon } from "./Fields";
 import BuilderHeader from "./BuilderHeader";
+import { withLeftoverNotes } from "./leftover-notes";
+import { followQuantity, withDefaultCycle } from "./production-cycle";
 import { blendState, initializeBlend } from "./blend-state";
 import styles from "./styles";
+
+// Not launched yet, so their code is loaded only when they are opened.
+const VoiceDialog = lazy(() => import("./VoiceDialog"));
+const ImageTextWorkspace = lazy(() => import("./ImageTextWorkspace"));
 
 const VALIDATION_KEY = "00000000-0000-4000-8000-000000000001";
 export default function Builder({ buyerId }: { buyerId: string }) {
@@ -28,6 +32,7 @@ export default function Builder({ buyerId }: { buyerId: string }) {
   const [importTab, setImportTab] = useState<"text" | "sheet" | null>(null);
   const [uploading, setUploading] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceUsed, setVoiceUsed] = useState(false);
   const { lines, destination, locked } = builder;
   const openId = expanded === undefined ? lines[0]?.id : expanded;
   const canSubmit =
@@ -41,7 +46,7 @@ export default function Builder({ buyerId }: { buyerId: string }) {
     requestAnimationFrame(() => document.getElementById(`rfq-line-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
   function addImported(imported: RfqLine[]) {
-    const next = [...(unchangedFirst ? [] : lines), ...imported.map(initializeBlend)];
+    const next = [...(unchangedFirst ? [] : lines), ...imported.map(withLeftoverNotes).map(withDefaultCycle).map(initializeBlend)];
     builder.update({ lines: next });
     setImportTab(null);
     select(imported[0].id);
@@ -60,7 +65,7 @@ export default function Builder({ buyerId }: { buyerId: string }) {
         }}>Dismiss</button>
       </section>}
       <BuilderHeader
-        onVoice={() => { onBuilderMode(); setVoiceOpen(true); }}
+        onVoice={() => { onBuilderMode(); setVoiceUsed(true); setVoiceOpen(true); }}
         disabled={locked || uploading}
         imageMode={imageMode}
         onImage={() => setImageMode(true)}
@@ -106,7 +111,7 @@ export default function Builder({ buyerId }: { buyerId: string }) {
                     index={index}
                     open={openId === line.id}
                     onToggle={() => setExpanded(openId === line.id ? null : line.id)}
-                    onChange={(updated) => builder.update({ lines: lines.map((item) => (item.id === line.id ? updated : item)) })}
+                    onChange={(updated) => builder.update({ lines: lines.map((item) => (item.id === line.id ? followQuantity(line, updated) : item)) })}
                     onCopy={() => {
                       if (lines.length >= 200) return;
                       const copy = duplicateLine(line);
@@ -119,7 +124,7 @@ export default function Builder({ buyerId }: { buyerId: string }) {
                     }}
                     onUseCycle={() =>
                       builder.update({
-                        lines: lines.map((item) => ({ ...item, draft: { ...item.draft, productionCycle: line.draft.productionCycle } })),
+                        lines: lines.map((item) => ({ ...item, productionCycleInferred: false, draft: { ...item.draft, productionCycle: line.draft.productionCycle } })),
                       })
                     }
                     onBusy={setUploading}
@@ -170,6 +175,7 @@ export default function Builder({ buyerId }: { buyerId: string }) {
       <SubmissionDialog busy={builder.busy} result={builder.result} receiptReady={builder.receiptReady}
         warning={builder.receiptWarning} onSaveReceipt={builder.saveReceipt}
         onReset={() => { builder.reset(); setExpanded(undefined); }} />
+      <Suspense fallback={null}>
       {imageMode && <ImageTextWorkspace disabled={locked || uploading || !!builder.storageError}
         capacity={200 - (unchangedFirst ? 0 : lines.length)} onBack={onBuilderMode}
         onAdd={line => {
@@ -177,6 +183,7 @@ export default function Builder({ buyerId }: { buyerId: string }) {
           addImported([line]);
           setImageMode(false);
         }} />}
+      </Suspense>
       {importTab && (
         <ImportDialog
           initialText={chatRequirement}
@@ -186,12 +193,12 @@ export default function Builder({ buyerId }: { buyerId: string }) {
           onAdd={addImported}
         />
       )}
-      <VoiceDialog open={voiceOpen} capacity={200 - (unchangedFirst ? 0 : lines.length)}
+      {voiceUsed && <Suspense fallback={null}><VoiceDialog open={voiceOpen} capacity={200 - (unchangedFirst ? 0 : lines.length)}
         alreadyAdded={id => hasVoiceSource(lines, id)} onClose={() => setVoiceOpen(false)}
         onAdd={imported => {
           if (locked || !imported.length || (imported[0].voiceSourceId && hasVoiceSource(lines, imported[0].voiceSourceId))) return;
           addImported(imported);
-        }} />
+        }} /></Suspense>}
     </div>
   );
 }

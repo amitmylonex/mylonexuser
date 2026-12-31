@@ -3,14 +3,14 @@ import { getCountryCallingCode, type CountryCode } from 'libphonenumber-js/max'
 import { editPhone, phoneCountries, splitPhone, validContact } from './phone-number'
 import './phone-input.css'
 
-type Props = { value: string; country?: string; onChange: (value: string, country: CountryCode) => void }
-export default function PhoneInput({ value, country: savedCountry, onChange }: Props) {
+type Props = { label?: string; required?: boolean; value: string; country?: string; onChange: (value: string, country: CountryCode) => void }
+export default function PhoneInput({ label = 'Contact phone', required = true, value, country: savedCountry, onChange }: Props) {
   const id = useId(), trigger = useRef<HTMLButtonElement>(null), search = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false), [query, setQuery] = useState(''), [active, setActive] = useState(0), [touched, setTouched] = useState(false)
   const { country, national } = splitPhone(value, savedCountry)
   const selected = phoneCountries.find(item => item.country === country)!
   const options = phoneCountries.filter(item => `${item.name} ${item.code}`.toLowerCase().includes(query.trim().toLowerCase()))
-  const invalid = (touched || !!value) && (!value || !validContact(value, country))
+  const invalid = (touched || !!value) && (value ? !validContact(value, country) : required)
   function choose(next: CountryCode) {
     onChange(editPhone(national, next).value, next)
     setOpen(false); trigger.current?.focus()
@@ -21,15 +21,15 @@ export default function PhoneInput({ value, country: savedCountry, onChange }: P
     document.getElementById(`${id}-option-${next}`)?.scrollIntoView({ block: 'nearest' })
   }
   return <div className="phone-field" role="group" aria-labelledby={`${id}-label`} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setTouched(true) } }}>
-    <label id={`${id}-label`} htmlFor={`${id}-number`} className="phone-label">Contact phone <span aria-hidden="true">*</span></label>
+    <label id={`${id}-label`} htmlFor={`${id}-number`} className="phone-label">{label}{required && <> <span aria-hidden="true">*</span></>}</label>
     <div className="phone-control">
-      <button ref={trigger} type="button" className="phone-country" aria-label={`Contact phone country: ${selected.name} ${selected.code}`}
+      <button ref={trigger} type="button" className="phone-country" aria-label={`${label} country: ${selected.name} ${selected.code}`}
         aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-countries`} onClick={() => open ? setOpen(false) : show()}
         onKeyDown={event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); show() } }}>
         <span>{selected.name}</span><b>{selected.code}</b><span aria-hidden="true">▾</span>
       </button>
-      <input id={`${id}-number`} aria-label="Contact phone number" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={80}
-        placeholder="Phone number" value={national} aria-required="true" aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
+      <input id={`${id}-number`} aria-label={label === 'Contact phone' ? 'Contact phone number' : label} type="tel" inputMode="tel" autoComplete="tel-national" maxLength={80}
+        placeholder="Phone number" value={national} aria-required={required} aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
         onBlur={() => setTouched(true)} onChange={event => { const next = editPhone(event.target.value, country); onChange(next.value, next.country) }} />
     </div>
     {open && <div className="phone-dropdown">

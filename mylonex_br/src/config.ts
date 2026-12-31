@@ -42,7 +42,7 @@ export interface AppConfig {
   supabaseKey: string;
   supabaseSecret: string;
   databaseUrl: string;
-  /** Signs MyloNex access tokens. Shared with the admin API. Local sign-in is off when empty. */
+  /** Signs Mylonex access tokens. Shared with the admin API. Local sign-in is off when empty. */
   authJwtSecret?: string;
 }
 

@@ -17,7 +17,7 @@ export default function Colours({
   return (
     <section className={styles.colours} aria-label="Colours">
       <h3 className={styles.fieldLabel}>
-        Colours <span className={styles.hint}>· optional, subject to fabric state</span>
+        Colours <span className={styles.hint}>· optional</span>
       </h3>
       <label className={styles.checkbox}>
         <input
@@ -29,7 +29,7 @@ export default function Colours({
       </label>
       {line.unsureColours && (
         <p className={styles.hint}>
-          We’ll retain this note. The existing dyed/printed inquiry workflow still needs a colour description before submission.
+          No problem. Your inquiry will say “Exact colours to be confirmed”.
         </p>
       )}
       {line.colours.map((colour, index) => (

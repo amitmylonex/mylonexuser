@@ -24,7 +24,7 @@ export default function MaterialIdentity({ fabrics }: MaterialIdentityProps) {
           <div className="lg:col-span-5 flex flex-col gap-6 lg:order-1 order-2">
             <FadeIn delay="none" direction="up">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--landing-accent)]">
-                MyloNex Material Identity
+                Mylonex Material Identity
               </span>
             </FadeIn>
             
@@ -37,7 +37,7 @@ export default function MaterialIdentity({ fabrics }: MaterialIdentityProps) {
             
             <FadeIn delay="200" direction="up">
               <p className="text-base sm:text-lg text-[var(--landing-text-muted)] leading-relaxed">
-                From the first requirement to the final sourcing conversation, MyloNex creates a clearer language for the materials moving through the textile ecosystem.
+                From the first requirement to the final sourcing conversation, Mylonex creates a clearer language for the materials moving through the textile ecosystem.
               </p>
             </FadeIn>
 

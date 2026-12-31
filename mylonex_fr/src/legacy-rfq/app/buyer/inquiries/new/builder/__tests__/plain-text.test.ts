@@ -145,10 +145,10 @@ describe("plain-text textile extraction through draft mapping and review", () =>
     const reparsed = parsePlainDescription(line.original);
     expect(reparsed.draft.gsm).toBeUndefined();
   });
-  it("keeps inferred percentages and source-established units as confirmation proposals", () => {
+  it("fills unmarked percentages that total 100 and keeps other inferred values as confirmation proposals", () => {
     const blend = parse("97 cotton 3 spandex poplin");
-    expect(blend.blend).toBe(""); expect(missingRequired(blend)).toContain("blend");
-    expect(blend.warnings.join(" ")).toContain("Proposed blend: 97% Cotton 3% Spandex");
+    expect(blend.blend).toBe("97% Cotton 3% Spandex"); expect(missingRequired(blend)).not.toContain("blend");
+    expect(blend.warnings.join(" ")).toContain("Please check it.");
     const quantity = parse("130 gsm cotton poplin. All order quantities are in metres. Need 500.");
     expect(quantity.draft.quantity).toBeUndefined(); expect(missingRequired(quantity)).toContain("quantity");
     expect(quantity.warnings.join(" ")).toContain("Proposed quantity: 500 m");

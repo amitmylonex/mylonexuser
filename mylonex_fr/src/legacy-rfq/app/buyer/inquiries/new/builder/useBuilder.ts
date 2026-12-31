@@ -19,7 +19,8 @@ const draftSchema = z.object({
   width: z.string().optional(),
   quantity: z.number().optional(),
   weaveType: z.string().optional(),
-  fabricState: z.string().optional(),
+  // "Finished" is no longer offered: drafts saved with it ask the buyer to choose again.
+  fabricState: z.string().optional().transform(state => (state === "finished" ? undefined : state)),
   productionCycle: z.string().optional(),
   customFabricName: z.string().optional(),
   endUse: z.string().optional(),
@@ -54,6 +55,7 @@ const savedSchema = z.object({
         blendLegacyText: z.string().optional(),
         draft: draftSchema,
         fabricStateInferred: z.boolean().optional(),
+        productionCycleInferred: z.boolean().optional(),
         colours: z.array(
           z.object({
             id: z.string(),

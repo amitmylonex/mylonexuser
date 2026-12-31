@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import * as XLSX from "xlsx"; // Large: load this file with import() only, never from the page itself.
 import {
   BUYER_FABRIC_STATES,
   WEAVE_TYPES,

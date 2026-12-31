@@ -1,0 +1,12 @@
+.rfq-soon-dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; margin: auto; padding: 0; border: 1px solid #dce1ed; border-radius: 20px; color: #111c38; background: white; box-shadow: 0 20px 80px #111c3830; }
+.rfq-soon-dialog::backdrop { background: #111c3866; }
+.rfq-soon-content { padding: 28px; text-align: center; }
+.rfq-soon-icon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 16px; background: #eef1ff; color: #233DFF; }
+.rfq-soon-icon svg { width: 26px; height: 26px; }
+.rfq-soon-eyebrow { color: #357A1E; font-size: .6875rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+.rfq-soon-content h2 { margin: 6px 0 10px; font-size: 1.35rem; font-weight: 700; line-height: 1.25; }
+.rfq-soon-content #rfq-soon-detail { color: #596780; font-size: .875rem; line-height: 1.6; }
+.rfq-soon-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.rfq-soon-badge { padding: 1px 7px; border-radius: 999px; background: #EAF8E5; color: #357A1E; font-size: .6875rem; font-weight: 700; line-height: 1.6; }
+@media (max-width: 480px) { .rfq-soon-actions > * { width: 100%; } }
+@media (min-width: 900px) { .rfq-start-ways.rfq-start-ways { display: grid; grid-template-columns: auto auto; flex: 0 0 auto; } }

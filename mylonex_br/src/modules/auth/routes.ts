@@ -87,7 +87,7 @@ export async function registerBuyerAuth(
 
     api.get('/auth/session', async req => {
       const { account } = await applicationUser(req.headers.authorization);
-      if (!account) throw new BuyerAccessError(403, 'No MyloNex account is linked to this sign-in.');
+      if (!account) throw new BuyerAccessError(403, 'No Mylonex account is linked to this sign-in.');
       return account;
     });
 
@@ -96,7 +96,7 @@ export async function registerBuyerAuth(
       if (account && account.role !== 'BUYER') return account;
       const identity = identityFor(user);
       if (!account && !identity.intent) {
-        throw new BuyerAccessError(403, 'No MyloNex account is linked to this sign-in.');
+        throw new BuyerAccessError(403, 'No Mylonex account is linked to this sign-in.');
       }
       return ensureBuyer(db, identity);
     });

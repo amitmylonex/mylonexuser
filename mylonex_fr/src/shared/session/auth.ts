@@ -5,7 +5,7 @@ import { loadPortal, readAccount } from './portal-api'
 import { clearProfile } from '../../features/profile/api/profileStore'
 
 /*
- * Sign-in, refresh and sign-out use the MyloNex API (/api/v1/auth/*), backed by RDS.
+ * Sign-in, refresh and sign-out use the Mylonex API (/api/v1/auth/*), backed by RDS.
  * Supabase is still used only for the email-confirmation and password-reset links,
  * until those move to the API as well.
  */

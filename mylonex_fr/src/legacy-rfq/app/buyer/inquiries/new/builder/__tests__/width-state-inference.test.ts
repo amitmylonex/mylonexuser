@@ -11,13 +11,9 @@ const suggestion = (line: Awaited<ReturnType<typeof read>>) =>
 describe("Paste lines fabric state suggestions", () => {
   it.each([
     ["100% cotton twill, 63″, 2,000 m", "greige"],
-    ["100% cotton poplin, 58″, 1,000 m", "finished"],
     ["97% cotton / 3% elastane, 69″, 800 m", "greige"],
-    ["97% cotton / 3% elastane, 56″, 800 m", "finished"],
     ["100% cotton twill, 160.02 cm, 2,000 m", "greige"],
-    ["100% cotton twill, 147.32 cm, 2,000 m", "finished"],
     ["97% cotton / 3% elastane, 170.18 cm, 800 m", "greige"],
-    ["97% cotton / 3% elastane, 144.78 cm, 800 m", "finished"],
   ])("suggests the matching state for %s", async (text, state) => {
     const line = await read(text);
     const candidate = suggestion(line);
@@ -30,7 +26,7 @@ describe("Paste lines fabric state suggestions", () => {
   });
 
   it.each([
-    ["54", "finished"], ["57", "finished"], ["67", "greige"], ["72", "greige"],
+    ["54", undefined], ["57", undefined], ["67", "greige"], ["72", "greige"],
     ["53.99", undefined], ["57.01", undefined], ["66.99", undefined], ["72.01", undefined],
   ])("uses inclusive stretch endpoints at %s inches", async (width, state) => {
     const line = await read("97% cotton / 3% spandex, " + width + " inches, 800 m");
@@ -43,6 +39,9 @@ describe("Paste lines fabric state suggestions", () => {
   });
 
   it.each([
+    "100% cotton poplin, 58″, 1,000 m",
+    "97% cotton / 3% elastane, 56″, 800 m",
+    "100% cotton twill, 147.32 cm, 2,000 m",
     "100% cotton poplin, 63″ greige width, 1,000 m",
     "100% cotton poplin, 58″ finished width, 1,000 m",
     "100% cotton twill, greige width 63″, finished width 58″",
@@ -57,9 +56,10 @@ describe("Paste lines fabric state suggestions", () => {
     expect(suggestion(line)).toBeUndefined();
   });
 
-  it("preserves explicitly stated Finished at a width that suggests Greige", async () => {
+  it("asks for a state when the source only says Finished", async () => {
     const line = await read("100% cotton twill, 63″, state: Finished");
-    expect(line.draft.fabricState).toBe("finished");
+    expect(line.draft.fabricState).toBeUndefined();
+    expect(missingRequired(line)).toContain("fabric state");
     expect(line.fabricStateInferred).toBeFalsy();
     expect(suggestion(line)).toBeUndefined();
   });
@@ -78,7 +78,6 @@ describe("Paste lines fabric state suggestions", () => {
   it.each([
     ["100% cotton", "greige", "63 inches"],
     ["100% cotton", "rfd", "58 inches"],
-    ["100% cotton", "finished", "58 inches"],
     ["97% cotton / 3% Lycra", "greige", "67–72 inches"],
     ["97% cotton / 3% Lycra", "printed", "54–57 inches"],
   ])("keeps the state-to-width default for %s and %s", async (blend, state, width) => {

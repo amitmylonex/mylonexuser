@@ -2,6 +2,8 @@ import type { RfqDraft } from "../components/types";
 import { isFieldDisabled } from "../../../../../src/config/field-visibility";
 import type { RfqLine } from "./draft";
 import { blendState } from "./blend-state";
+import { leftoverNotes } from "./leftover-notes";
+import { withDefaultCycle } from "./production-cycle";
 import { parsePlainDescription, TEXT_REVIEW_WARNING } from "./parse-text";
 import { MAX_TEXT } from "../../../../../src/domains/rfq/text/grouping";
 
@@ -26,7 +28,7 @@ export function canEditTextSource(line: RfqLine) {
 export function rereadSource(source: string): RfqLine {
   if (!source.trim()) throw new Error("Enter source text before re-reading this line.");
   if (source.length > MAX_TEXT) throw new Error(`Keep source text under ${MAX_TEXT.toLocaleString()} characters.`);
-  return parsePlainDescription(source); // Deliberately one draft, with no network or grouping.
+  return withDefaultCycle(parsePlainDescription(source)); // Deliberately one draft, with no network or grouping.
 }
 function value(line: RfqLine, key: SourceField): unknown {
   if (key === "blend") {
@@ -78,6 +80,11 @@ export function applySourceChanges(current: RfqLine, proposal: RfqLine, selected
       });
     } else if (hasKey(DRAFT_FIELDS, key)) {
       Object.assign(next.draft, { [key]: proposal.draft[key] });
+      // Refresh the notes from the new source, unless the buyer has written their own.
+      if (key === "additionalSpecs" && (current.draft.deliveryNotes || undefined) === leftoverNotes(current)) {
+        next.draft.deliveryNotes = leftoverNotes(proposal);
+      }
+      if (key === "productionCycle") next.productionCycleInferred = proposal.productionCycleInferred;
       if (key === "fabricState") next.fabricStateInferred = proposal.fabricStateInferred;
       if (key === "gsm") {
         next.weightInput = proposal.weightInput;

@@ -49,7 +49,7 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-slate-100">
         <div className="container-shell flex flex-col items-center justify-between gap-3 py-6 text-xs text-slate-400 sm:flex-row">
-          <span>© {year} MyloNex by MyloNex Textiles Pvt Ltd</span>
+          <span>© {year} Mylonex by Mylonex Textiles Pvt Ltd</span>
           <div className="flex gap-5">
             <Link href="/privacy-policy" className="hover:text-primary transition-colors">
               Privacy Policy

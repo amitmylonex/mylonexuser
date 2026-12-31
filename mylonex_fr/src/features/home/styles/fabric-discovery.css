@@ -11,12 +11,12 @@
 .landing-root .fabric-swatch:hover .swatch-peel, .landing-root .fabric-swatch:focus-visible .swatch-peel, .landing-root .library-weave:hover .swatch-peel { width: 68px; height: 68px; }
 .landing-root .library-waiting { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .landing-root .library-weave { position: relative; height: 400px; overflow: hidden; border-radius: 8px; box-shadow: 0 18px 32px -20px #12264b80; }
-.landing-root .library-weave > span:first-child { position: absolute; inset: 0; background-position: center; background-size: cover; transition: transform 700ms cubic-bezier(.22, 1, .36, 1); }
+.landing-root .library-weave > span:first-child { position: absolute; inset: 0; transition: transform 700ms cubic-bezier(.22, 1, .36, 1); }
 .landing-root .library-weave:hover > span:first-child { transform: scale(1.12); }
 .landing-root .library-note { position: absolute; left: 50%; bottom: 32px; width: max-content; max-width: calc(100% - 32px); transform: translateX(-50%); padding: 18px 28px; border-radius: 8px; background: #fbfcfff5; box-shadow: 0 14px 32px -16px #0f1c4a80; text-align: center; pointer-events: none; }
 .landing-root .library-note h3 { font-size: 1rem; font-weight: 700; color: var(--landing-text-main); }
 .landing-root .library-note p { margin-top: 4px; font-size: .875rem; color: var(--landing-text-muted); }
-.landing-root .swatch-no-image { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: url(/images/landing/weave-natural.webp) center / cover; color: #33405a; }
+.landing-root .swatch-no-image { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: url(/images/landing/weave-natural.webp) center / cover; background-image: image-set(url(/images/landing/weave-natural.avif) type("image/avif"), url(/images/landing/weave-natural.webp) type("image/webp")); color: #33405a; }
 .landing-root .swatch-no-image > span, .landing-root .swatch-no-image > p { padding: 4px 12px; border-radius: 999px; background: #fbfcffeb; }
 .landing-root .swatch-no-image > span { font-size: .875rem; text-transform: capitalize; }
 .landing-root .swatch-no-image > p { font-size: .75rem; }

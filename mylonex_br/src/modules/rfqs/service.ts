@@ -149,7 +149,7 @@ async function lockInquiry(tx: Prisma.TransactionClient, userId: string, matchId
   if (!current) throw new RfqError(409, 'This inquiry changed. Refresh before responding.');
   if (!['pending', 'approved', 'open', 'active', 'forwarded', 'in_progress', 'quoted'].includes(current.communicationRequest.status.toLowerCase()) || current.communicationRequest.matches.length)
     throw new RfqError(409, 'Sourcing for this inquiry is closed.');
-  if (current.quoteDeadlineAt && current.quoteDeadlineAt <= new Date()) throw new RfqError(409, 'The quote deadline has passed. Contact MyloNex.');
+  if (current.quoteDeadlineAt && current.quoteDeadlineAt <= new Date()) throw new RfqError(409, 'The quote deadline has passed. Contact Mylonex.');
 }
 export async function declineInquiry(db: PrismaClient, userId: string, matchId: string, reason: string) {
   return db.$transaction(async tx => {
