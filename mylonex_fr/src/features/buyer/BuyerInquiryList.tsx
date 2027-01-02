@@ -1,24 +1,28 @@
 import RecentSubmission from './RecentSubmission'
 import { readSubmissionReceipt, dismissSubmissionReceipt } from './submission-receipt'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import DataState from '../../shared/components/DataState'
-import { PortalBadge, PortalBanner, PortalEmpty, PortalFact, PortalStat } from '../../shared/components/PortalPanels'
-import { portalRequest, usePortalData, type Inquiry } from '../../shared/session/rfq-api'
-import { InquiryPlaceholder, InquirySkeleton } from './InquirySkeleton'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { PortalEmpty } from '../../shared/components/PortalPanels'
+import { portalRequest, usePortalData } from '../../shared/session/rfq-api'
+import { InquirySkeleton } from './InquirySkeleton'
+import InquiryGroupCard from './inquiries/InquiryGroupCard'
+import InquiryDetail from './inquiries/InquiryDetail'
+import LoomHero from './inquiries/LoomHero'
+import { groupInquiries, inquiryProgress, type BuyerInquiryResults, type BuyerInquiryRow } from './inquiries/inquiry-view'
+import './inquiries/inquiries.css'
 
-type Row = Inquiry & {
-  isFabricQuickRfq: boolean
-  status: string; weaveType?: string; deliveryCity?: string; deliveryState?: string
-  matchCount: number; quoteCount: number; forwardedCount: number
-}
-const tabs = [['all', 'All'], ['awaiting', 'Awaiting quotes'], ['quoted', 'Quoted'], ['closed', 'Closed']] as const
+export type { BuyerInquiryResults } from './inquiries/inquiry-view'
+
+const tabs = [['all', 'All'], ['awaiting', 'Awaiting'], ['quoted', 'Quoted'], ['closed', 'Closed']] as const
 type Filter = typeof tabs[number][0]
-export type BuyerInquiryResults = {
-  items: Row[]; filteredTotal: number; page: number; pageSize: number
-  totals: { total: number; withQuotes: number; withoutQuotes: number; awaiting: number; quoted: number; closed: number; quick: number }
+const browse = <a className="btn-primary" href="/buyer/inquiries/new">New RFQ</a>
+const emptyItems: BuyerInquiryRow[] = []
+
+const wide = () => window.matchMedia('(min-width: 1024px)')
+function onWideChange(listener: () => void) {
+  const query = wide()
+  query.addEventListener('change', listener)
+  return () => query.removeEventListener('change', listener)
 }
-const browse = <a className="btn-primary" href="/buyer/inquiries/new">Create New Inquiry</a>
-const emptyItems: Row[] = []
 
 export default function BuyerInquiryList({ buyerId }: { buyerId: string }) {
   const [receipt, setReceipt] = useState(() => readSubmissionReceipt(buyerId))
@@ -27,13 +31,14 @@ export default function BuyerInquiryList({ buyerId }: { buyerId: string }) {
   const [query, setQuery] = useState('')
   const path = '/buyer/inquiries?' + new URLSearchParams({ q: query, status })
   const { data, error, loading, refresh } = usePortalData<BuyerInquiryResults>(path + '&page=1')
-  const [additional, setAdditional] = useState<{ first: BuyerInquiryResults; latest: BuyerInquiryResults; items: Row[] }>()
+  const [additional, setAdditional] = useState<{ first: BuyerInquiryResults; latest: BuyerInquiryResults; items: BuyerInquiryRow[] }>()
   const [moreState, setMoreState] = useState<{ first: BuyerInquiryResults; pending: boolean; error?: string }>()
   const moreRequest = useRef<AbortController | null>(null)
   const endOfList = useRef<HTMLDivElement>(null)
   const extra = additional?.first === data ? additional : undefined
   const latest = extra?.latest ?? data
   const items = extra?.items ?? data?.items ?? emptyItems
+  const groups = useMemo(() => groupInquiries(items), [items])
   const morePending = moreState && moreState.first === data && moreState.pending
   const moreError = moreState?.first === data ? moreState?.error : undefined
   const totals = data?.totals
@@ -92,89 +97,91 @@ export default function BuyerInquiryList({ buyerId }: { buyerId: string }) {
     }
   }, [canLoadMore, loadMore, moreError, morePending])
 
-  return <div className="space-y-7">
-    <PortalBanner label="Buyer Portal" title="My Inquiries" description="Track your fabric RFQs and supplier quotes." action={browse} />
+  const filtered = Boolean(query) || status !== 'all'
+  // The strip keeps counting every open line while the list below is filtered.
+  const [overview, setOverview] = useState<BuyerInquiryResults>()
+  if (data && !loading && !filtered && overview !== data) setOverview(data)
+
+  const [picked, setPicked] = useState<string>()
+  const [sheet, setSheet] = useState(false)
+  const isWide = useSyncExternalStore(onWideChange, () => wide().matches)
+  const selected = (picked && (items.find(item => item.id === picked) ?? overview?.items.find(item => item.id === picked))) ||
+    items.find(item => inquiryProgress(item).tone === 'action') || items[0]
+  const side = useRef<HTMLDivElement>(null)
+
+  // On a phone the back button should close the sheet, not leave the page.
+  useEffect(() => {
+    const close = () => setSheet(false)
+    window.addEventListener('popstate', close)
+    return () => window.removeEventListener('popstate', close)
+  }, [])
+
+  function pick(id: string) {
+    setPicked(id)
+    side.current?.scrollTo({ top: 0 })
+    if (isWide || sheet) return
+    window.history.pushState({ inquirySheet: true }, '')
+    setSheet(true)
+  }
+
+  function showStatus(key: Filter) {
+    if (key !== status || search.trim() !== query) cancelNextPage()
+    setStatus(key)
+    setQuery(search.trim())
+  }
+
+  return <div className="inq">
+    <LoomHero totals={totals} overview={overview} onStage={(filter, firstId) => {
+      showStatus(filter)
+      if (firstId && isWide) pick(firstId)
+      else { setPicked(undefined); document.getElementById('inquiry-list')?.scrollIntoView() }
+    }} />
     {receipt && <RecentSubmission receipt={receipt} onDismiss={() => { dismissSubmissionReceipt(buyerId); setReceipt(null) }} />}
-    {totals ? <section aria-label="Inquiry summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <PortalStat label="Total Inquiries" value={totals.total} />
-      <PortalStat label="Production With Quotes" value={totals.withQuotes} tone="success" />
-      <PortalStat label="Production Awaiting Quotes" value={totals.withoutQuotes} tone="warning" />
-      <PortalStat label="Fabric Quick RFQs" value={totals.quick} tone="primary" />
-    </section> : loading && <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {[0, 1, 2, 3].map(index => <div key={index} className="card space-y-3 p-5">
-        <InquiryPlaceholder className="h-4 w-3/4" />
-        <InquiryPlaceholder className="h-8 w-12" />
-      </div>)}
-    </div>}
-    <section className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Inquiry status">
-        {tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={status === key}
-          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold ${status === key ? 'border-primary bg-primary text-white' : 'border-[#dfe3eb] bg-white text-[#344054] hover:border-primary'}`}
-          onClick={() => {
-            if (key !== status || search.trim() !== query) cancelNextPage()
-            setStatus(key)
-            setQuery(search.trim())
-          }}>
-          {label}{totals && <span className={`rounded-full px-2 py-0.5 text-xs ${status === key ? 'bg-white/20' : 'bg-[#f2f4f7]'}`}>{key === 'all' ? totals.total : totals[key]}</span>}
-        </button>)}
-      </div>
-      <form className="max-w-md" onSubmit={event => { event.preventDefault(); setQuery(search.trim()) }} role="search">
-        <div className="relative min-w-[13rem] flex-1">
-          <svg aria-hidden="true" className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98a2b3]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10" cy="10" r="6" /><path d="m15 15 5 5" /></svg>
-          <input type="search" className="input rounded-lg border-[#dfe3eb] pl-10" aria-label="Search by RFQ ID or fabric name"
-            placeholder="Search by RFQ ID or fabric name" maxLength={200} value={search}
+    <div className="inq-work">
+      <div className="inq-list scroll-mt-24" id="inquiry-list">
+        <form className="inq-search" onSubmit={event => { event.preventDefault(); setQuery(search.trim()) }} role="search">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input type="search" aria-label="Search by RFQ ID or fabric name"
+            placeholder="RFQ number or fabric" maxLength={200} value={search}
             onChange={event => {
               const value = event.target.value
               if (value.trim() !== search.trim()) cancelNextPage()
               setSearch(value)
               if (!value.trim()) setQuery('')
             }} />
+        </form>
+        <div className="inq-filters" role="group" aria-label="Inquiry status">
+          {tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={status === key} onClick={() => showStatus(key)}>
+            {label}{totals && <span>{key === 'all' ? totals.total : totals[key]}</span>}
+          </button>)}
         </div>
-      </form>
-      <DataState data={data} error={error} loading={loading} retry={refresh} />
-      {loading && !data && [0, 1, 2].map(index => <InquirySkeleton key={index} />)}
-      {latest && <><p className="text-sm text-[#667085]" aria-live="polite">{latest.filteredTotal} {latest.filteredTotal === 1 ? 'record' : 'records'}</p>
-        {items.length ? <ul aria-label="Inquiry results" className="space-y-3">{items.map(item => <li key={item.id} className={receipt?.lines.some(line => line.inquiryId === item.id) ? "rounded-2xl ring-2 ring-green-600" : undefined}><InquiryRow item={item} /></li>)}</ul> :
-          !loading && !error &&
-          <PortalEmpty title={query || status !== 'all' ? 'No matching inquiries' : 'No inquiries yet'}
-            description={query || status !== 'all' ? 'Try a different search or status.' : 'Create your first RFQ to start receiving supplier quotes.'}
-            action={!query && status === 'all' ? browse : undefined} />}
-        <div className="space-y-3 [overflow-anchor:none]">
-          <span role="status" className="sr-only">{morePending ? 'Loading more inquiries…' : items.length + ' inquiries shown'}</span>
-          {morePending && <InquirySkeleton />}
-          {canLoadMore && moreError && <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
-            <p role="alert" className="text-destructive">{moreError}</p>
-            <button type="button" className="btn-outline" onClick={loadMore}>Retry</button>
-          </div>}
-          {canLoadMore && !morePending && !moreError && <div ref={endOfList} aria-hidden="true" className="h-px" />}
-        </div>
-      </>}
-    </section>
-  </div>
-}
-
-function InquiryRow({ item }: { item: Row }) {
-  const closed = ['closed', 'cancelled'].includes(item.status)
-  const status = closed ? 'Closed' : item.quoteCount ? 'Quoted' : item.forwardedCount ? 'Awaiting Quotes' : 'Under Review'
-  const delivery = [item.deliveryCity, item.deliveryState].filter(Boolean).join(', ') || item.deliveryPincode
-  const target = item.targetPriceMin != null && item.targetPriceMax != null ? `₹${item.targetPriceMin} – ₹${item.targetPriceMax} / m` : 'Not provided'
-  return <a href={'/buyer/inquiries/' + item.id} className="group block rounded-2xl border border-[#dfe3eb] bg-white px-5 py-4 transition hover:-translate-y-0.5 hover:border-[#c7d2fe] hover:shadow-sm">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div><h2 className="text-lg font-semibold text-[#101828] group-hover:text-primary">{item.fabricName}{item.weaveType ? ' / ' + item.weaveType : ''}</h2>
-        <p className="mt-1 text-xs font-medium tracking-[0.08em] text-[#667085]">{item.rfqNumber}</p></div>
-      <div className="flex flex-wrap gap-2">{item.isFabricQuickRfq && <PortalBadge tone="blue">Fabric RFQ</PortalBadge>}
-        <PortalBadge tone={closed ? 'slate' : item.quoteCount ? 'green' : 'amber'}>{status}</PortalBadge>
-        <PortalBadge tone="green">{item.quoteCount} {item.quoteCount === 1 ? 'quote' : 'quotes'}</PortalBadge>
+        {error && <p role="alert" className="text-sm text-destructive">{error} <button type="button" className="underline" onClick={refresh}>Retry</button></p>}
+        <p role="status" className="sr-only">{loading ? data ? 'Updating results…' : 'Loading inquiries…' : morePending ? 'Loading more inquiries…' :
+          latest && `${items.length} of ${latest.filteredTotal} ${latest.filteredTotal === 1 ? 'line' : 'lines'} shown`}</p>
+        {loading && !data && [0, 1, 2].map(index => <InquirySkeleton key={index} />)}
+        {latest && <div className="inq-results" aria-busy={loading}>
+          {groups.map((group, index) => <InquiryGroupCard key={group.key} group={group} partial={filtered || (hasNextPage && index === groups.length - 1)}
+            selected={isWide ? selected?.id : undefined} onPick={pick} isNew={id => receipt?.lines.some(line => line.inquiryId === id) ?? false} />)}
+          {!items.length && !loading && !error &&
+            <PortalEmpty title={filtered ? 'No matching inquiries' : 'No inquiries yet'}
+              description={filtered ? 'Try a different search or status.' : 'Create your first RFQ to start receiving supplier quotes.'}
+              action={filtered ? undefined : browse} />}
+          <div className="space-y-3 [overflow-anchor:none]">
+            {morePending && <InquirySkeleton />}
+            {canLoadMore && moreError && <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+              <p role="alert" className="text-destructive">{moreError}</p>
+              <button type="button" className="inq-button" onClick={loadMore}>Retry</button>
+            </div>}
+            {canLoadMore && !morePending && !moreError && <div ref={endOfList} aria-hidden="true" className="h-px" />}
+          </div>
+        </div>}
       </div>
+      {isWide && selected && <div ref={side} className="inq-side" role="region" aria-label="Selected fabric" tabIndex={0}><InquiryDetail key={selected.id} item={selected} /></div>}
     </div>
-    <dl className="mt-4 grid grid-cols-2 gap-3 border-y border-[#edf1f6] py-3 lg:grid-cols-5">
-      <PortalFact label="Quantity">{item.quantity} m</PortalFact><PortalFact label="Delivery">{delivery}</PortalFact>
-      <PortalFact label="Matches">{item.matchCount}</PortalFact><PortalFact label="Production Type">{item.productionCycle?.replaceAll('_', ' ') || 'Not specified'}</PortalFact>
-      <PortalFact label="Target Price">{target}</PortalFact>
-    </dl>
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-      <time className="text-xs text-[#667085]" dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString('en-IN')}</time>
-      <span className="text-sm font-semibold text-primary">View details</span>
-    </div>
-  </a>
+    {!isWide && sheet && selected && <dialog ref={node => { if (node && !node.open) node.showModal() }} className="inq-sheet" aria-labelledby={'line-' + selected.id}
+      onCancel={event => { event.preventDefault(); window.history.back() }}
+      onClick={event => { if (event.target === event.currentTarget) window.history.back() }}>
+      <InquiryDetail key={selected.id} item={selected} onClose={() => window.history.back()} />
+    </dialog>}
+  </div>
 }

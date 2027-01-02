@@ -1,20 +1,20 @@
-import type { Collection } from './types'
-import { productionTypes } from './types'
+import WeaveSwatch from '../inquiries/WeaveSwatch'
+import { productionLabel, type Collection } from './types'
 
-export default function CollectionCard({ item, onOpen }: { item: Collection; onOpen: () => void }) {
-  const first = item.catalogEntries[0]
-  const image = item.imageUrl || first?.imageUrls[0]
-  return <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#dfe3eb] bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
-    {image ? <img src={image} alt={item.name} loading="lazy" className="aspect-[4/3] w-full object-cover" /> : <div className="grid aspect-[4/3] place-items-center bg-slate-100 text-sm text-muted">No image</div>}
-    <div className="flex flex-1 flex-col gap-4 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><span className="rounded-md bg-primary/10 px-2.5 py-1 font-semibold text-primary">{productionTypes.find(([key]) => key === first?.productionCycle)?.[1] || 'Collection'}</span>
-        <span className="text-muted">{item._count.catalogEntries} fabrics</span></div>
-      <h2 className="break-words text-2xl font-semibold">{item.name}</h2>
-      {first && <dl className="grid grid-cols-2 gap-3 border-y border-border py-3 text-sm">{[
-        ['Preview GSM', first.gsm], ['Preview width', first.widthInches ? first.widthInches + '″' : '—'], ['MOQ', first.minimumOrderQuantity + ' m'], ['Lead time', first.leadTimeDays + ' days'],
-      ].map(([label, value]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>)}</dl>}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-muted">{item.supplier.city || 'India'}</span>
-        <button type="button" className="text-sm font-semibold text-primary hover:underline" onClick={onOpen} aria-label={'View collection ' + item.name}>View Collection →</button></div>
-    </div>
-  </article>
+const fan = [0, 1, 2]
+
+/** A sample book: three swatches that fan open. Choosing one filters the fabrics below. */
+export default function CollectionCard({ item, selected, onOpen }: { item?: Collection; selected: boolean; onOpen: () => void }) {
+  const first = item?.catalogEntries[0]
+  const image = item?.imageUrl || first?.imageUrls[0]
+  const count = item?._count.catalogEntries
+  return <button type="button" className="fab-book" aria-pressed={selected} onClick={onOpen}>
+    <span className="fab-fan" aria-hidden="true">{fan.map(index => <span key={index} style={{ '--i': index } as React.CSSProperties}>
+      {index === 2 && image ? <img src={image} alt="" loading="lazy" /> :
+        <WeaveSwatch className="fab-weave" cell={6} fabricName={item?.name ?? ''} weaveType={item ? undefined : ['twill', 'satin', 'plain'][index]}
+          dye={item ? undefined : ['#7ad859', '#16205c', '#233dff'][index]} />}</span>)}</span>
+    <span className="fab-book-text"><strong>{item?.name ?? 'All fabrics'}</strong>
+      <small>{item ? [count + (count === 1 ? ' fabric' : ' fabrics'), item.supplier.city].filter(Boolean).join(', ') : 'Everything on offer'}</small>
+      {first && <small>{[productionLabel(first.productionCycle), first.leadTimeDays + (first.leadTimeDays === 1 ? ' day' : ' days')].filter(Boolean).join(', ')}</small>}</span>
+  </button>
 }
